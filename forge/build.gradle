@@ -42,6 +42,8 @@ loom {
 
 processResources {
     filteringCharset = 'UTF-8'
+    // La guida pubblicata e' la stessa che l'IA legge dal connettore.
+    from('../docs/AI_GUIDE.md') { into 'towerpalette' }
     inputs.property 'version', project.version
     filesMatching('META-INF/mods.toml') { expand version: project.version }
 }

@@ -26,6 +26,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static dev.gulag.towerpalette.core.Lang.t;
+
 /** Riconosce nella torre gia' costruita gli ostacoli (moduli), gli anelli dei buchi e il contorno dello spawn. */
 final class TowerScan {
     private static final int MIN_CELLS = 8, MAX_THICKNESS = 32, GARDEN = 8;
@@ -164,17 +166,19 @@ final class TowerScan {
         Map<Block, Integer> b = r.blocks;
         Block top = b.entrySet().stream().max(Map.Entry.comparingByValue()).orElseThrow().getKey();
         String id = Registries.BLOCK.getId(top).getPath();
-        if (b.containsKey(Blocks.POINTED_DRIPSTONE)) return "Punte";
+        if (b.containsKey(Blocks.POINTED_DRIPSTONE)) return t("Spikes", "Punte");
         if (b.containsKey(Blocks.END_ROD)) return "End rod";
-        if (r.cells <= radius * 4 && r.y1 - r.y0 > 3) return "Travi";
+        if (r.cells <= radius * 4 && r.y1 - r.y0 > 3) return t("Beams", "Travi");
         Block glass = b.entrySet().stream().filter(e -> Registries.BLOCK.getId(e.getKey()).getPath().endsWith("_stained_glass"))
                 .max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(null);
         if (glass != null) {
             String color = Registries.BLOCK.getId(glass).getPath().replace("_stained_glass", "");
-            return (r.cells > radius * radius ? "Vetro " : "Anello ") + COLORS.getOrDefault(color, "");
+            boolean pane = r.cells > radius * radius;
+            String english = color.replace('_', ' ') + (pane ? " glass" : " ring");
+            return t(english.substring(0, 1).toUpperCase() + english.substring(1), (pane ? "Vetro " : "Anello ") + COLORS.getOrDefault(color, ""));
         }
         boolean lava = b.containsKey(Blocks.LAVA), slime = b.containsKey(Blocks.SLIME_BLOCK);
-        if (lava || slime) return lava && slime ? "Slime e lava" : lava ? "Lava" : "Slime";
+        if (lava || slime) return lava && slime ? t("Slime and lava", "Slime e lava") : lava ? "Lava" : "Slime";
         String text = id.replace('_', ' ');
         return text.substring(0, 1).toUpperCase() + text.substring(1, Math.min(40, text.length()));
     }
@@ -321,7 +325,7 @@ final class TowerScan {
             BlockState s = world.getBlockState(pos);
             return taken.contains(p.longValue()) || !s.isAir() && !TowerServer.paintable(world, pos, s, Set.of(), Set.of());
         });
-        if (cells.isEmpty()) throw new IllegalArgumentException("Nessuno spazio per un contorno a Y " + y + ", raggio " + radius);
+        if (cells.isEmpty()) throw new IllegalArgumentException(t("No room for a contour at Y ", "Nessuno spazio per un contorno a Y ") + y + t(", radius ", ", raggio ") + radius);
         List<Integer> air = new ArrayList<>();
         for (int i = 0; i < cells.size(); i++) if (world.getBlockState(BlockPos.fromLong(cells.get(i))).isAir()) air.add(i);
         Tower.Trim t = trim("contour", y, cells);

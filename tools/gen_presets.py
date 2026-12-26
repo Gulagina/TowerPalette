@@ -114,6 +114,11 @@ s = "mod(a*24/pi-y,48)"
 p("spirale_arcobaleno", "Spirale arcobaleno", "wall", "center", "96%blue_concrete,2%white_concrete,2%orange_concrete",
   ("96%purple_concrete,2%white_concrete,2%orange_concrete", s + "<34"), ("light_blue_concrete", s + "<20"),
   ("lime_concrete", s + "<16"), ("yellow_concrete", s + "<12"), ("orange_concrete", s + "<8"), ("red_concrete", s + "<4"))
+# Frutta per i piani: raggio 1 = bordo del segmento.
+p("piano_anguria", "Piano anguria", "floor", "normal", "green_concrete", ("lime_concrete", "r<.9"), ("white_concrete", "r<.83"),
+  ("red_concrete", "r<.76"), ("black_concrete", "r<.7&&noise(x*18,0,z*18)>.83"))
+p("piano_arancia", "Piano arancia", "floor", "normal", "orange_concrete", ("white_concrete", "r<.92"), ("orange_concrete", "r<.85"),
+  ("white_concrete", "r<.85&&r*abs(sin(a*6))<.16"))
 p("bersaglio", "Bersaglio", "floor", "center", "white_concrete", ("red_concrete", "mod(r,6)<3"), ("gold_block", "r<2.5"))
 p("scacchi_radiali", "Scacchi radiali", "floor", "center", "white_concrete", ("black_concrete", "sin(a*8)*sin(r*0.7)>0"))
 
@@ -136,10 +141,31 @@ shapes = {
     "Stella": "r<0.6+sin(a*5)*0.3", "Spirale": "sin(r*8+a*2)>0", "Scacchi": "mod(floor(x*4)+floor(z*4),2)==0",
     "Punti": "random()<0.15", "Mezzo": "x>0", "Griglia": "mod(x*5,1)<0.35||mod(z*5,1)<0.35", "Cerchi": "sin(r*14)>0",
 }
+# Nomi in inglese. Nel file finiscono come "inglese|italiano".
+EN = {
+    "casuale": "Random blocks", "rombi_ciano": "Slanted cyan diamonds", "rombi_ciano_grandi": "Large cyan diamonds",
+    "rombi_ciano_fila": "Cyan diamonds in rows", "spirale_ciano": "Cyan spiral", "spirale_oro": "Gold spiral",
+    "onde_smeraldo": "Emerald waves", "transizione_verde": "Transition: rising green", "transizione_gialla": "Transition: falling yellow",
+    "viola_oro": "Purple, obsidian and gold stars", "spirale_diamante": "Diamond and copper spiral", "abisso_cerchi": "Abyss: concentric circles",
+    "abisso_pareti": "Abyss: extreme ocean", "vene_plasma": "Plasma veins", "aurora": "Aurora ribbons", "onde_ciliegia": "Pink cherry waves",
+    "rombi_rame": "Orange and copper diamonds", "fiamme_magma": "Crimson and magma flames", "vortice_plasma": "Plasma vortex",
+    "gorgo": "Ocean whirlpool", "stella_diamante": "Diamond star", "raggi_magma": "Magma rays", "montagne": "Mountains",
+    "righe_verticali": "Vertical stripes", "righe_orizzontali": "Horizontal stripes", "scacchi": "Checkerboard", "rete": "Slanted net",
+    "losanghe": "Lozenges", "mattoni": "Bricks", "puntini": "Small dots", "pois": "Polka dots", "intreccio": "Weave", "zigzag": "Zigzag",
+    "ciottoli": "Pebbles", "grana": "Fine grain", "sfumatura": "Vertical gradient", "doppia_elica": "Double helix",
+    "spirale_arcobaleno": "Rainbow spiral", "piano_anguria": "Watermelon floor", "piano_arancia": "Orange slice floor",
+    "bersaglio": "Target", "scacchi_radiali": "Radial checkerboard",
+    "Ciano": "Cyan", "Oro": "Gold", "Smeraldo": "Emerald", "Viola": "Purple", "Abisso": "Abyss", "Redstone": "Redstone", "Ciliegia": "Cherry",
+    "Rame": "Copper", "Ghiaccio": "Ice", "Mono": "Mono", "Pietra": "Stone", "Bosco": "Forest",
+    "Disco": "Disc", "Foro": "Hole", "Anello": "Ring", "Croce": "Cross", "Spicchi": "Slices", "Stella": "Star", "Spirale": "Spiral",
+    "Scacchi": "Checkers", "Punti": "Dots", "Mezzo": "Half", "Griglia": "Grid", "Cerchi": "Circles",
+}
+for x in P:
+    x["name"] = EN[x["id"]] + "|" + x["name"]
 out = pathlib.Path(__file__).parent.parent / "src/main/resources/towerpalette/presets.json"
 out.write_text(json.dumps(dict(
     patterns=P,
-    palettes=[dict(name=n, blocks=b.split()) for n, b in palettes.items()],
-    shapes=[dict(name=n, formula=f) for n, f in shapes.items()],
+    palettes=[dict(name=EN[n] + "|" + n, blocks=b.split()) for n, b in palettes.items()],
+    shapes=[dict(name=EN[n] + "|" + n, formula=f) for n, f in shapes.items()],
 ), indent=1, ensure_ascii=False), encoding="utf-8")
 print(len(P), "pattern")

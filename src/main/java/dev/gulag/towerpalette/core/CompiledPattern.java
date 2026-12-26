@@ -9,6 +9,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+import static dev.gulag.towerpalette.core.Lang.t;
+
 /** Pattern pronto all'uso. Lo stesso codice serve per le anteprime e per costruire. Non e' thread-safe. */
 public final class CompiledPattern {
     /** Contesto geometrico in cui il pattern viene calcolato. */
@@ -22,26 +24,26 @@ public final class CompiledPattern {
     private final double[] vars = new double[Expr.VARS];
 
     public CompiledPattern(PatternDef def) {
-        if (def == null || def.rules == null) throw new IllegalArgumentException("Pattern mancante");
+        if (def == null || def.rules == null) throw new IllegalArgumentException(t("Missing pattern", "Pattern mancante"));
         coords = def.coords == null ? "" : def.coords;
         if (!Set.of("raw", "center", "normal").contains(coords)) {
-            throw new IllegalArgumentException("coords deve essere raw, center o normal");
+            throw new IllegalArgumentException(t("coords must be raw, center or normal", "coords deve essere raw, center o normal"));
         }
         if (def.rules.size() > PatternDef.MAX_RULES) {
-            throw new IllegalArgumentException("Massimo " + PatternDef.MAX_RULES + " regole");
+            throw new IllegalArgumentException(t("At most ", "Massimo ") + PatternDef.MAX_RULES + t(" rules", " regole"));
         }
         base = def.base == null || def.base.isBlank() ? null : BlockMix.parse(def.base);
         if (base == null && def.rules.isEmpty()) {
-            throw new IllegalArgumentException("Serve un blocco di base o almeno una regola");
+            throw new IllegalArgumentException(t("A base block or at least one rule is needed", "Serve un blocco di base o almeno una regola"));
         }
         for (int i = 0; i < def.rules.size(); i++) {
             PatternDef.Rule r = def.rules.get(i);
             try {
-                if (r == null) throw new IllegalArgumentException("vuota");
+                if (r == null) throw new IllegalArgumentException(t("empty", "vuota"));
                 tests.add(Expr.parse(r.when));
                 mixes.add(BlockMix.parse(r.blocks));
             } catch (IllegalArgumentException e) {
-                throw new IllegalArgumentException("Regola " + (i + 1) + ": " + e.getMessage());
+                throw new IllegalArgumentException(t("Rule ", "Regola ") + (i + 1) + ": " + e.getMessage());
             }
         }
     }

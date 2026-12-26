@@ -3,7 +3,7 @@
   "id": "towerpalette",
   "version": "${version}",
   "name": "TowerPalette",
-  "description": "Editor modulare per torri dropper: segmenti, pattern matematici, moduli trascinabili e connettore MCP per l'IA.",
+  "description": "In-game editor for dropper towers: segments, formula patterns, draggable obstacles and an MCP connector for AI. English and Italian.",
   "authors": ["Gulag"],
   "license": "MIT",
   "environment": "*",

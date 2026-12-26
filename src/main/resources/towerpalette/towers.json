@@ -1,7 +1,7 @@
 [
   {
     "id": "gulag",
-    "name": "Torre di Gulag",
+    "name": "Gulag's Tower|Torre di Gulag",
     "file": "gulag.schem",
     "cx": 45,
     "cz": 47,
@@ -43,14 +43,14 @@
         "pattern": "viola_oro"
       },
       {
-        "name": "Vetri",
+        "name": "Glass|Vetri",
         "y0": 69,
         "y1": 119,
         "radius": 32,
         "pattern": "abisso_pareti"
       },
       {
-        "name": "Finale",
+        "name": "Final|Finale",
         "y0": 1,
         "y1": 68,
         "radius": 32,

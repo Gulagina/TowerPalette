@@ -362,9 +362,9 @@ public final class AutoTest {
 
     /** Il comando d'esempio della guida, incollato in chat come farebbe una persona. */
     private static void patternCommand() throws Exception {
-        java.nio.file.Path guide = MC.runDirectory.toPath().toAbsolutePath().normalize().getParent().resolve("docs/GUIDA_AGENTE.md");
-        if (!java.nio.file.Files.exists(guide)) guide = guide.getParent().getParent().getParent().resolve("docs/GUIDA_AGENTE.md");
-        String command = java.nio.file.Files.readAllLines(guide).stream().filter(l -> l.startsWith("/tower pattern") && !l.contains("FORMULA ")).findFirst().orElseThrow();
+        java.nio.file.Path guide = MC.runDirectory.toPath().toAbsolutePath().normalize().getParent().resolve("docs/AI_GUIDE.md");
+        if (!java.nio.file.Files.exists(guide)) guide = guide.getParent().getParent().getParent().resolve("docs/AI_GUIDE.md");
+        String command = java.nio.file.Files.readAllLines(guide).stream().filter(l -> l.startsWith("/tower pattern Spirale")).findFirst().orElseThrow();
         // Gli appunti sono di tutto il PC: se girano piu' test insieme, uno alla volta.
         try (var lock = new java.io.RandomAccessFile(System.getProperty("java.io.tmpdir") + "/tp_test_clipboard.lock", "rw")) {
             lock.getChannel().lock();
@@ -421,6 +421,39 @@ public final class AutoTest {
         }
     }
 
+    /** Selettore, nomi, messaggi del server e guida per l'IA. */
+    private static void language() throws Exception {
+        String init = post("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}", Config.get().mcpToken, null).body();
+        String instructions = JsonParser.parseString(init).getAsJsonObject().getAsJsonObject("result").get("instructions").getAsString();
+        check(instructions.length() <= 2048 && instructions.contains("get_guide"), "istruzioni MCP: " + instructions.length() + " caratteri");
+        String guide = text(tool("get_guide", "{}"));
+        check(guide.startsWith("# TowerPalette") && guide.contains("/tower pattern"), "guida dal connettore: " + guide.length() + " caratteri");
+        List<String> commands = guide.lines().filter(l -> l.startsWith("/tower pattern ") && !l.contains("FORMULA ")).toList();
+        for (String c : commands) {
+            boolean had = c.length() <= 256;
+            List<PatternDef> before = onClient(() -> List.copyOf(PatternLibrary.custom()));
+            PatternDef p = onClient(() -> PatternLibrary.addCompact(c.substring("/tower pattern ".length())));
+            if (before.stream().noneMatch(x -> x.id.equals(p.id))) onClient(() -> { PatternLibrary.delete(p.id); return null; });
+            check(had, "comando della guida: " + p.name + ", " + c.length() + " caratteri");
+        }
+        check(commands.size() >= 3, "esempi nella guida: " + commands.size());
+
+        onClient(() -> { MC.setScreen(new dev.gulag.towerpalette.client.SettingsScreen(new TowerScreen())); return null; });
+        clickButton("Lingua: Italiano");
+        shot("l1_settings");
+        clickButton("Back");
+        shot("l2_tower");
+        clickButton("Detect tower here");
+        check(text(tool("list_patterns", "{}")).contains("piano_anguria | Watermelon floor | floor"), "pattern in inglese");
+        String none = text(tool("undo", "{}"));
+        check(none.equals("Nothing to undo"), "messaggio del server in inglese: " + none);
+        onClient(() -> { MC.setScreen(new dev.gulag.towerpalette.client.SettingsScreen(null)); return null; });
+        clickButton("Language: English");
+        onClient(() -> { MC.setScreen(null); return null; });
+        none = text(tool("undo", "{}"));
+        check(none.equals("Niente da annullare") && text(tool("list_patterns", "{}")).contains("Piano anguria"), "di nuovo in italiano: " + none);
+    }
+
     private static void view(String name, double x, double y, double z, int yaw, int pitch) throws Exception {
         ok("teleport", "{\"x\":" + x + ",\"y\":" + y + ",\"z\":" + z + ",\"yaw\":" + yaw + ",\"pitch\":" + pitch + "}");
         MC.execute(() -> MC.player.getAbilities().flying = true);
@@ -435,6 +468,8 @@ public final class AutoTest {
 
     /** Immagini del README: TP_PART=foto, in run/screenshots/d_*.png. */
     private static void photos() throws Exception {
+        onClient(() -> { Config.get().language = "en"; return null; });
+        sleep(200);
         onClient(() -> { MC.getWindow().setWindowedSize(1280, 720); MC.options.hudHidden = true; return null; });
         var server = MC.getServer();
         server.submit(() -> server.getCommandManager().executeWithPrefix(server.getCommandSource(), "effect give @a minecraft:night_vision infinite 0 true")).join();
@@ -448,13 +483,13 @@ public final class AutoTest {
         ok("open_menu", "{\"id\":\"" + tower().segments.get(4).id + "\"}");
         sleep(1500);
         shot("d_menu");
-        clickButton("Colori");
+        clickButton("Colors");
         sleep(800);
         shot("d_colori");
         PatternDef edit = Presets.pattern("spirale_arcobaleno");
         ok("set_segment", "{\"id\":\"" + tower().segments.get(4).id + "\",\"pattern_id\":\"" + edit.id + "\"}");
         clickButton("Pattern");
-        clickButton("Duplica");
+        clickButton("Duplicate");
         sleep(800);
         shot("d_editor");
         onClient(() -> { MC.setScreen(null); return null; });
@@ -479,14 +514,13 @@ public final class AutoTest {
         ok("set_segment", "{\"id\":\"" + wall + "\",\"pattern_id\":\"spirale_arcobaleno\"}");
         ok("fill", "{" + box + ",\"y1\":-10,\"y2\":-10,\"formula\":\"r<29.5&&x<0\"}");
         ok("fill", "{" + box + ",\"y1\":-35,\"y2\":-35,\"formula\":\"r<29.5&&x>=0\"}");
-        PatternDef melon = onClient(() -> PatternLibrary.addCompact("Piano anguria;@floor;@normal;$c=_concrete;green$c;r<.9 lime$c;r<.83 white$c;r<.76 red$c;r<.7&&noise(x*18,0,z*18)>.83 black$c;!"));
-        PatternDef orange = onClient(() -> PatternLibrary.addCompact("Piano arancia;@floor;@normal;$c=_concrete;orange$c;r<.92 white$c;r<.85 orange$c;r<.85&&r*abs(sin(a*6))<.16 white$c;!"));
+        PatternDef melon = Presets.pattern("piano_anguria");
+        PatternDef orange = Presets.pattern("piano_arancia");
         segment("{\"name\":\"Anguria\",\"y0\":-10,\"y1\":-10,\"radius\":30,\"surface\":\"floor\",\"pattern_id\":\"" + melon.id + "\"}");
         segment("{\"name\":\"Arancia\",\"y0\":-35,\"y1\":-35,\"radius\":30,\"surface\":\"floor\",\"pattern_id\":\"" + orange.id + "\"}");
         ok("apply", "{\"id\":\"all\"}");
         view("d_frutta", 600.5, 36, 0.5, 180, 90);
         view("d_frutta_lato", 600.5, 30, 20.5, 180, 60);
-        onClient(() -> { PatternLibrary.delete(melon.id); PatternLibrary.delete(orange.id); return null; });
     }
 
     private static void legacy() throws Exception {
@@ -508,6 +542,7 @@ public final class AutoTest {
         for (PatternDef p : PatternLibrary.all()) {
             try { new CompiledPattern(p); } catch (IllegalArgumentException e) { check(false, "preset " + p.id + ": " + e.getMessage()); }
         }
+        onClient(() -> { Config.get().language = "it"; dev.gulag.towerpalette.core.Lang.client(true); return null; }); // i pulsanti nel test sono in italiano
         PatternDef we = PatternLibrary.fromWorldEdit("//gmask red_wool\n//set 50%prismarine_bricks,50%oxidized_cut_copper\n//g -c diamond_block sin(sqrt(x^2+z^2)*0.35+atan2(z,x)*2)>0.2\n//gmask");
         check(we.coords.equals("center") && we.rules.size() == 1 && we.rules.get(0).blocks.equals("diamond_block"), "importa WorldEdit");
 
@@ -519,6 +554,7 @@ public final class AutoTest {
         check(post(init, Config.get().mcpToken, null).body().contains("towerpalette"), "initialize");
         check(post("{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}", Config.get().mcpToken, null).statusCode() == 202, "notifica: 202");
 
+        language();
         if ("foto".equals(System.getenv("TP_PART"))) { photos(); return; }
         patternCommand();
         if ("comando".equals(System.getenv("TP_PART"))) return;

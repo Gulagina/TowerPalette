@@ -20,6 +20,8 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.function.Consumer;
 
+import static dev.gulag.towerpalette.core.Lang.t;
+
 /** Elenco di tutti i cubi del gioco, mod comprese: un clic aggiunge o toglie il blocco dalla miscela. */
 public final class BlockPickerScreen extends PlatformScreen {
     private static final int CELL = 18;
@@ -33,7 +35,7 @@ public final class BlockPickerScreen extends PlatformScreen {
     private int scroll, px, py, pw, ph;
 
     BlockPickerScreen(Screen parent, String mix, Consumer<String> done) {
-        super(Text.literal("Scegli i blocchi"));
+        super(Text.literal(t("Choose blocks", "Scegli i blocchi")));
         this.parent = parent;
         this.mix = mix;
         this.done = done;
@@ -58,9 +60,9 @@ public final class BlockPickerScreen extends PlatformScreen {
         ph = Math.min(height - 8, 270);
         px = (width - pw) / 2;
         py = (height - ph) / 2;
-        TextFieldWidget f = addDrawableChild(Ui.field("cerca, es. lana o wool", search, 60, px + 8, py + 18, pw - 16, s -> { search = s; filter(); }));
+        TextFieldWidget f = addDrawableChild(Ui.field(t("search, e.g. wool", "cerca, es. lana o wool"), search, 60, px + 8, py + 18, pw - 16, s -> { search = s; filter(); }));
         setInitialFocus(f);
-        addDrawableChild(Ui.button("Fatto", px + pw - 88, py + ph - 24, 80, 17, this::close));
+        addDrawableChild(Ui.button(t("Done", "Fatto"), px + pw - 88, py + ph - 24, 80, 17, this::close));
         filter();
     }
 
@@ -93,7 +95,7 @@ public final class BlockPickerScreen extends PlatformScreen {
         int i = button == 0 ? cellAt(mx, my) : -1;
         if (i < 0) return super.mouseClicked(mx, my, button);
         String next = BlockMix.toggle(mix, shown.get(i));
-        error = next.isEmpty() ? "Serve almeno un blocco" : next.length() > BlockMix.MAX_LENGTH ? "Troppi blocchi" : "";
+        error = next.isEmpty() ? t("At least one block is needed", "Serve almeno un blocco") : next.length() > BlockMix.MAX_LENGTH ? t("Too many blocks", "Troppi blocchi") : "";
         if (error.isEmpty()) {
             mix = next;
             mark();
@@ -125,7 +127,7 @@ public final class BlockPickerScreen extends PlatformScreen {
     public void render(DrawContext c, int mx, int my, float delta) {
         super.render(c, mx, my, delta);
         c.drawText(textRenderer, title, px + 8, py + 6, Ui.TEXT, false);
-        String line = error.isEmpty() ? "Scelti: " + chosen.size() + ". Clic: aggiungi o togli" : error;
+        String line = error.isEmpty() ? t("Chosen: ", "Scelti: ") + chosen.size() + t(". Click: add or remove", ". Clic: aggiungi o togli") : error;
         c.drawText(textRenderer, Ui.trim(line, pw - 108), px + 8, py + ph - 19, error.isEmpty() ? Ui.TEXT : Ui.ERROR, false);
         int hover = cellAt(mx, my);
         c.enableScissor(px + 9, gridY() + 1, px + pw - 9, gridY() + gridH() - 1);

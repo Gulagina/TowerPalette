@@ -21,6 +21,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import static dev.gulag.towerpalette.core.Lang.t;
+
 /** Preset inclusi piu' quelli personali in config/towerpalette/patterns/*.json. */
 public final class PatternLibrary {
     private static final Pattern WE_LINE = Pattern.compile("^//(set|g|gen|generate)\\s+(.+)$");
@@ -44,11 +46,11 @@ public final class PatternLibrary {
                     p.id = f.getFileName().toString().replaceFirst("\\.json$", "");
                     custom.add(p);
                 } catch (IOException | JsonParseException | IllegalArgumentException e) {
-                    TowerPaletteMod.LOGGER.warn("Preset {} ignorato: {}", f.getFileName(), e.getMessage());
+                    TowerPaletteMod.LOGGER.warn("Preset {} ignored: {}", f.getFileName(), e.getMessage());
                 }
             }
         } catch (IOException e) {
-            TowerPaletteMod.LOGGER.error("Cartella dei preset illeggibile", e);
+            TowerPaletteMod.LOGGER.error("Preset folder is unreadable", e);
         }
         return custom;
     }
@@ -64,13 +66,13 @@ public final class PatternLibrary {
 
     public static PatternDef get(String id) {
         return all().stream().filter(p -> p.id.equals(id)).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Pattern inesistente: " + id));
+                .orElseThrow(() -> new IllegalArgumentException(t("Unknown pattern: ", "Pattern inesistente: ") + id));
     }
 
     /** Crea o aggiorna un preset personale. I preset inclusi non si sovrascrivono: ne nasce una copia. */
     public static PatternDef save(PatternDef source) {
         PatternDef p = source.copy();
-        if (p.name == null || p.name.isBlank() || p.name.length() > 40) throw new IllegalArgumentException("Serve un nome (max 40 caratteri)");
+        if (p.name == null || p.name.isBlank() || p.name.length() > 40) throw new IllegalArgumentException(t("A name is needed (max 40 characters)", "Serve un nome (max 40 caratteri)"));
         if (!"floor".equals(p.kind)) p.kind = "wall";
         new CompiledPattern(p);
         if (!isCustom(p.id)) {
@@ -84,7 +86,7 @@ public final class PatternLibrary {
             Files.createDirectories(dir());
             Files.writeString(dir().resolve(p.id + ".json"), Presets.GSON.toJson(p));
         } catch (IOException e) {
-            throw new IllegalStateException("Salvataggio del preset non riuscito: " + e.getMessage());
+            throw new IllegalStateException(t("Could not save the preset: ", "Salvataggio del preset non riuscito: ") + e.getMessage());
         }
         custom().removeIf(x -> x.id.equals(p.id));
         custom().add(p);
@@ -101,7 +103,7 @@ public final class PatternLibrary {
     public static PatternDef addCompact(String text) {
         List<String> fields = new ArrayList<>(List.of(text.trim().split("\\s*;\\s*")));
         if (fields.size() < 3 || !fields.remove(fields.size() - 1).equals("!")) {
-            throw new IllegalArgumentException("Comando tagliato: deve finire con ;! e stare in 256 caratteri");
+            throw new IllegalArgumentException(t("Command cut off: it must end with ;! and fit in 256 characters", "Comando tagliato: deve finire con ;! e stare in 256 caratteri"));
         }
         PatternDef p = new PatternDef();
         p.name = fields.remove(0);
@@ -116,14 +118,14 @@ public final class PatternLibrary {
                 switch (field) {
                     case "@floor", "@wall" -> p.kind = field.substring(1);
                     case "@raw", "@center", "@normal" -> p.coords = field.substring(1);
-                    default -> throw new IllegalArgumentException("Opzione sconosciuta: " + field);
+                    default -> throw new IllegalArgumentException(t("Unknown option: ", "Opzione sconosciuta: ") + field);
                 }
             } else if (!based) {
                 p.base = field;
                 based = true;
             } else {
                 int space = field.lastIndexOf(' ');
-                if (space < 0) throw new IllegalArgumentException("Regola " + (p.rules.size() + 1) + ": serve formula, spazio, blocchi");
+                if (space < 0) throw new IllegalArgumentException(t("Rule ", "Regola ") + (p.rules.size() + 1) + t(": needs formula, space, blocks", ": serve formula, spazio, blocchi"));
                 p.rules.add(new PatternDef.Rule(field.substring(0, space).trim(), field.substring(space + 1)));
             }
         }
@@ -142,20 +144,20 @@ public final class PatternLibrary {
         int end = 0;
         while (m.find()) {
             String value = macros.get(m.group(1));
-            if (value == null) throw new IllegalArgumentException("Sigla non definita: $" + m.group(1));
+            if (value == null) throw new IllegalArgumentException(t("Undefined shorthand: $", "Sigla non definita: $") + m.group(1));
             out.append(text, end, m.start()).append(value);
             end = m.end();
-            if (out.length() > BlockMix.MAX_LENGTH) throw new IllegalArgumentException("Pattern troppo lungo");
+            if (out.length() > BlockMix.MAX_LENGTH) throw new IllegalArgumentException(t("Pattern too long", "Pattern troppo lungo"));
         }
         return out.append(text, end, text.length()).toString();
     }
 
     public static void delete(String id) {
-        if (!isCustom(id)) throw new IllegalArgumentException("Si eliminano solo i preset personali");
+        if (!isCustom(id)) throw new IllegalArgumentException(t("Only custom presets can be deleted", "Si eliminano solo i preset personali"));
         try {
             Files.deleteIfExists(dir().resolve(id + ".json"));
         } catch (IOException e) {
-            throw new IllegalStateException("Eliminazione non riuscita: " + e.getMessage());
+            throw new IllegalStateException(t("Could not delete: ", "Eliminazione non riuscita: ") + e.getMessage());
         }
         custom().removeIf(p -> p.id.equals(id));
     }
@@ -179,12 +181,12 @@ public final class PatternLibrary {
                 rest = rest.substring(flags.length()).trim();
             }
             int space = rest.indexOf(' ');
-            if (space < 0) throw new IllegalArgumentException("Manca la formula: " + raw.trim());
-            if (coords != null && !coords.equals(mode)) throw new IllegalArgumentException("Righe //g con flag diversi (-r, -c): importale separate");
+            if (space < 0) throw new IllegalArgumentException(t("Missing formula: ", "Manca la formula: ") + raw.trim());
+            if (coords != null && !coords.equals(mode)) throw new IllegalArgumentException(t("//g lines with different flags (-r, -c): import them separately", "Righe //g con flag diversi (-r, -c): importale separate"));
             coords = mode;
             p.rules.add(new PatternDef.Rule(rest.substring(space + 1).trim(), rest.substring(0, space)));
         }
-        if (p.base.isEmpty() && p.rules.isEmpty()) throw new IllegalArgumentException("Negli appunti non ci sono righe //set o //g");
+        if (p.base.isEmpty() && p.rules.isEmpty()) throw new IllegalArgumentException(t("The clipboard has no //set or //g lines", "Negli appunti non ci sono righe //set o //g"));
         if (coords != null) p.coords = coords;
         new CompiledPattern(p);
         return p;

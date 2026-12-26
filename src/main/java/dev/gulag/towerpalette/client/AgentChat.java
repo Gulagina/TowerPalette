@@ -16,6 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import static dev.gulag.towerpalette.core.Lang.t;
+
 /**
  * /ai: passa la richiesta a Claude Code installato sul PC, collegato solo agli strumenti di questa mod.
  * Nessuno strumento per file o comandi di sistema e' disponibile all'agente.
@@ -29,7 +31,7 @@ public final class AgentChat {
 
     public static void ask(String prompt) {
         if (running != null) {
-            TowerClient.chat("L'IA sta ancora lavorando. /ai stop per fermarla", false);
+            TowerClient.chat(t("The AI is still working. /ai stop to stop it", "L'IA sta ancora lavorando. /ai stop per fermarla"), false);
             return;
         }
         String error = McpServer.start();
@@ -49,13 +51,13 @@ public final class AgentChat {
             Files.writeString(mcp, cfg.mcpJson());
             p = new ProcessBuilder(cmd).directory(Config.dir().toFile()).redirectError(Config.dir().resolve("agent-error.log").toFile()).start();
         } catch (IOException e) {
-            TowerPaletteMod.LOGGER.error("Agente non avviato", e);
-            TowerClient.chat("Non trovo \"" + cfg.agentCommand.get(0) + "\". Installa Claude Code o correggi agentCommand in config/towerpalette/config.json", false);
+            TowerPaletteMod.LOGGER.error("Agent did not start", e);
+            TowerClient.chat(t("Cannot find \"", "Non trovo \"") + cfg.agentCommand.get(0) + t("\". Install Claude Code or fix agentCommand in config/towerpalette/config.json", "\". Installa Claude Code o correggi agentCommand in config/towerpalette/config.json"), false);
             return;
         }
         running = p;
-        TowerClient.chat("Tu: " + prompt, true);
-        TowerClient.chat("L'IA sta lavorando...", true);
+        TowerClient.chat(t("You: ", "Tu: ") + prompt, true);
+        TowerClient.chat(t("The AI is working...", "L'IA sta lavorando..."), true);
         Thread t = new Thread(() -> {
             String out = "";
             try {
@@ -64,7 +66,7 @@ public final class AgentChat {
                 out = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
                 p.waitFor();
             } catch (IOException e) {
-                TowerPaletteMod.LOGGER.warn("Agente interrotto", e);
+                TowerPaletteMod.LOGGER.warn("Agent interrupted", e);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
@@ -82,11 +84,11 @@ public final class AgentChat {
             JsonObject o = JsonParser.parseString(out).getAsJsonObject();
             boolean failed = o.has("is_error") && o.get("is_error").getAsBoolean();
             if (o.has("session_id") && !failed) session = o.get("session_id").getAsString();
-            String answer = o.has("result") ? o.get("result").getAsString() : "Finito senza risposta";
-            for (String line : answer.split("\\R")) if (!line.isBlank()) TowerClient.chat("IA: " + line, !failed);
+            String answer = o.has("result") ? o.get("result").getAsString() : t("Finished with no answer", "Finito senza risposta");
+            for (String line : answer.split("\\R")) if (!line.isBlank()) TowerClient.chat(t("AI: ", "IA: ") + line, !failed);
         } catch (JsonParseException | IllegalStateException e) {
             session = null;
-            TowerClient.chat("L'IA non ha risposto. Dettagli in config/towerpalette/agent-error.log", false);
+            TowerClient.chat(t("The AI did not answer. Details in config/towerpalette/agent-error.log", "L'IA non ha risposto. Dettagli in config/towerpalette/agent-error.log"), false);
         }
     }
 
@@ -100,12 +102,12 @@ public final class AgentChat {
         if (p == null) return;
         running = null;
         kill(p);
-        if (MinecraftClient.getInstance().player != null) TowerClient.chat("IA fermata", true);
+        if (MinecraftClient.getInstance().player != null) TowerClient.chat(t("AI stopped", "IA fermata"), true);
     }
 
     public static void reset() {
         stop();
         session = null;
-        TowerClient.chat("Nuova conversazione con l'IA", true);
+        TowerClient.chat(t("New conversation with the AI", "Nuova conversazione con l'IA"), true);
     }
 }

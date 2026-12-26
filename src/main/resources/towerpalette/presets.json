@@ -2,7 +2,7 @@
  "patterns": [
   {
    "id": "casuale",
-   "name": "Blocchi casuali",
+   "name": "Random blocks|Blocchi casuali",
    "kind": "wall",
    "coords": "center",
    "base": "stone,cobblestone,andesite,mossy_cobblestone,stone_bricks",
@@ -10,7 +10,7 @@
   },
   {
    "id": "rombi_ciano",
-   "name": "Rombi ciano obliqui",
+   "name": "Slanted cyan diamonds|Rombi ciano obliqui",
    "kind": "wall",
    "coords": "raw",
    "base": "cyan_wool",
@@ -31,7 +31,7 @@
   },
   {
    "id": "rombi_ciano_grandi",
-   "name": "Rombi ciano grandi",
+   "name": "Large cyan diamonds|Rombi ciano grandi",
    "kind": "wall",
    "coords": "raw",
    "base": "cyan_wool",
@@ -52,7 +52,7 @@
   },
   {
    "id": "rombi_ciano_fila",
-   "name": "Rombi ciano in fila",
+   "name": "Cyan diamonds in rows|Rombi ciano in fila",
    "kind": "wall",
    "coords": "raw",
    "base": "cyan_wool",
@@ -73,7 +73,7 @@
   },
   {
    "id": "spirale_ciano",
-   "name": "Spirale ciano",
+   "name": "Cyan spiral|Spirale ciano",
    "kind": "floor",
    "coords": "center",
    "base": "prismarine_bricks",
@@ -90,7 +90,7 @@
   },
   {
    "id": "spirale_oro",
-   "name": "Spirale oro",
+   "name": "Gold spiral|Spirale oro",
    "kind": "floor",
    "coords": "center",
    "base": "yellow_wool,yellow_concrete",
@@ -107,7 +107,7 @@
   },
   {
    "id": "onde_smeraldo",
-   "name": "Onde di smeraldo",
+   "name": "Emerald waves|Onde di smeraldo",
    "kind": "wall",
    "coords": "center",
    "base": "green_wool,moss_block",
@@ -124,7 +124,7 @@
   },
   {
    "id": "transizione_verde",
-   "name": "Transizione: verde che sale",
+   "name": "Transition: rising green|Transizione: verde che sale",
    "kind": "wall",
    "coords": "normal",
    "base": "",
@@ -137,7 +137,7 @@
   },
   {
    "id": "transizione_gialla",
-   "name": "Transizione: giallo che scende",
+   "name": "Transition: falling yellow|Transizione: giallo che scende",
    "kind": "wall",
    "coords": "normal",
    "base": "",
@@ -150,7 +150,7 @@
   },
   {
    "id": "viola_oro",
-   "name": "Viola, ossidiana e stelle d'oro",
+   "name": "Purple, obsidian and gold stars|Viola, ossidiana e stelle d'oro",
    "kind": "wall",
    "coords": "raw",
    "base": "50%purple_concrete,30%purple_wool,20%purpur_block",
@@ -179,7 +179,7 @@
   },
   {
    "id": "spirale_diamante",
-   "name": "Spirale diamante e rame",
+   "name": "Diamond and copper spiral|Spirale diamante e rame",
    "kind": "floor",
    "coords": "center",
    "base": "50%prismarine_bricks,50%oxidized_cut_copper",
@@ -196,7 +196,7 @@
   },
   {
    "id": "abisso_cerchi",
-   "name": "Abisso: cerchi concentrici",
+   "name": "Abyss: concentric circles|Abisso: cerchi concentrici",
    "kind": "floor",
    "coords": "normal",
    "base": "obsidian",
@@ -225,7 +225,7 @@
   },
   {
    "id": "abisso_pareti",
-   "name": "Abisso: oceano estremo",
+   "name": "Abyss: extreme ocean|Abisso: oceano estremo",
    "kind": "wall",
    "coords": "normal",
    "base": "85%obsidian,15%crying_obsidian",
@@ -254,7 +254,7 @@
   },
   {
    "id": "vene_plasma",
-   "name": "Vene di plasma",
+   "name": "Plasma veins|Vene di plasma",
    "kind": "wall",
    "coords": "raw",
    "base": "70%blackstone,30%cracked_polished_blackstone_bricks",
@@ -275,7 +275,7 @@
   },
   {
    "id": "aurora",
-   "name": "Nastri di aurora",
+   "name": "Aurora ribbons|Nastri di aurora",
    "kind": "wall",
    "coords": "center",
    "base": "70%purple_concrete,30%purple_wool",
@@ -296,7 +296,7 @@
   },
   {
    "id": "onde_ciliegia",
-   "name": "Onde rosa e ciliegia",
+   "name": "Pink cherry waves|Onde rosa e ciliegia",
    "kind": "wall",
    "coords": "center",
    "base": "60%magenta_terracotta,40%pink_terracotta",
@@ -313,7 +313,7 @@
   },
   {
    "id": "rombi_rame",
-   "name": "Rombi arancio e rame",
+   "name": "Orange and copper diamonds|Rombi arancio e rame",
    "kind": "wall",
    "coords": "raw",
    "base": "70%orange_terracotta,30%brown_terracotta",
@@ -330,7 +330,7 @@
   },
   {
    "id": "fiamme_magma",
-   "name": "Fiamme cremisi e magma",
+   "name": "Crimson and magma flames|Fiamme cremisi e magma",
    "kind": "wall",
    "coords": "raw",
    "base": "70%red_nether_bricks,30%blackstone",
@@ -351,7 +351,7 @@
   },
   {
    "id": "vortice_plasma",
-   "name": "Vortice di plasma",
+   "name": "Plasma vortex|Vortice di plasma",
    "kind": "floor",
    "coords": "normal",
    "base": "70%blackstone,30%cracked_polished_blackstone_bricks",
@@ -372,7 +372,7 @@
   },
   {
    "id": "gorgo",
-   "name": "Gorgo oceanico",
+   "name": "Ocean whirlpool|Gorgo oceanico",
    "kind": "floor",
    "coords": "normal",
    "base": "80%obsidian,20%crying_obsidian",
@@ -397,7 +397,7 @@
   },
   {
    "id": "stella_diamante",
-   "name": "Stella di diamante",
+   "name": "Diamond star|Stella di diamante",
    "kind": "floor",
    "coords": "normal",
    "base": "60%light_blue_concrete,40%blue_ice",
@@ -418,7 +418,7 @@
   },
   {
    "id": "raggi_magma",
-   "name": "Raggi di magma",
+   "name": "Magma rays|Raggi di magma",
    "kind": "floor",
    "coords": "normal",
    "base": "70%red_nether_bricks,30%blackstone",
@@ -439,7 +439,7 @@
   },
   {
    "id": "montagne",
-   "name": "Montagne",
+   "name": "Mountains|Montagne",
    "kind": "wall",
    "coords": "center",
    "base": "light_blue_concrete",
@@ -456,7 +456,7 @@
   },
   {
    "id": "righe_verticali",
-   "name": "Righe verticali",
+   "name": "Vertical stripes|Righe verticali",
    "kind": "wall",
    "coords": "center",
    "base": "white_concrete",
@@ -469,7 +469,7 @@
   },
   {
    "id": "righe_orizzontali",
-   "name": "Righe orizzontali",
+   "name": "Horizontal stripes|Righe orizzontali",
    "kind": "wall",
    "coords": "center",
    "base": "white_concrete",
@@ -482,7 +482,7 @@
   },
   {
    "id": "scacchi",
-   "name": "Scacchi",
+   "name": "Checkerboard|Scacchi",
    "kind": "wall",
    "coords": "center",
    "base": "white_concrete",
@@ -495,7 +495,7 @@
   },
   {
    "id": "rete",
-   "name": "Rete obliqua",
+   "name": "Slanted net|Rete obliqua",
    "kind": "wall",
    "coords": "center",
    "base": "white_concrete",
@@ -508,7 +508,7 @@
   },
   {
    "id": "losanghe",
-   "name": "Losanghe",
+   "name": "Lozenges|Losanghe",
    "kind": "wall",
    "coords": "center",
    "base": "white_concrete",
@@ -521,7 +521,7 @@
   },
   {
    "id": "mattoni",
-   "name": "Mattoni",
+   "name": "Bricks|Mattoni",
    "kind": "wall",
    "coords": "center",
    "base": "bricks",
@@ -534,7 +534,7 @@
   },
   {
    "id": "puntini",
-   "name": "Puntini",
+   "name": "Small dots|Puntini",
    "kind": "wall",
    "coords": "center",
    "base": "white_concrete",
@@ -547,7 +547,7 @@
   },
   {
    "id": "pois",
-   "name": "Pois",
+   "name": "Polka dots|Pois",
    "kind": "wall",
    "coords": "center",
    "base": "white_concrete",
@@ -560,7 +560,7 @@
   },
   {
    "id": "intreccio",
-   "name": "Intreccio",
+   "name": "Weave|Intreccio",
    "kind": "wall",
    "coords": "center",
    "base": "spruce_planks",
@@ -573,7 +573,7 @@
   },
   {
    "id": "zigzag",
-   "name": "Zig-zag",
+   "name": "Zigzag|Zig-zag",
    "kind": "wall",
    "coords": "center",
    "base": "white_concrete",
@@ -590,7 +590,7 @@
   },
   {
    "id": "ciottoli",
-   "name": "Ciottoli",
+   "name": "Pebbles|Ciottoli",
    "kind": "wall",
    "coords": "center",
    "base": "stone",
@@ -607,7 +607,7 @@
   },
   {
    "id": "grana",
-   "name": "Grana fine",
+   "name": "Fine grain|Grana fine",
    "kind": "wall",
    "coords": "center",
    "base": "black_concrete",
@@ -624,7 +624,7 @@
   },
   {
    "id": "sfumatura",
-   "name": "Sfumatura verticale",
+   "name": "Vertical gradient|Sfumatura verticale",
    "kind": "wall",
    "coords": "center",
    "base": "purple_concrete",
@@ -645,7 +645,7 @@
   },
   {
    "id": "doppia_elica",
-   "name": "Doppia elica",
+   "name": "Double helix|Doppia elica",
    "kind": "wall",
    "coords": "center",
    "base": "black_concrete",
@@ -666,7 +666,7 @@
   },
   {
    "id": "spirale_arcobaleno",
-   "name": "Spirale arcobaleno",
+   "name": "Rainbow spiral|Spirale arcobaleno",
    "kind": "wall",
    "coords": "center",
    "base": "96%blue_concrete,2%white_concrete,2%orange_concrete",
@@ -698,8 +698,54 @@
    ]
   },
   {
+   "id": "piano_anguria",
+   "name": "Watermelon floor|Piano anguria",
+   "kind": "floor",
+   "coords": "normal",
+   "base": "green_concrete",
+   "rules": [
+    {
+     "when": "r<.9",
+     "blocks": "lime_concrete"
+    },
+    {
+     "when": "r<.83",
+     "blocks": "white_concrete"
+    },
+    {
+     "when": "r<.76",
+     "blocks": "red_concrete"
+    },
+    {
+     "when": "r<.7&&noise(x*18,0,z*18)>.83",
+     "blocks": "black_concrete"
+    }
+   ]
+  },
+  {
+   "id": "piano_arancia",
+   "name": "Orange slice floor|Piano arancia",
+   "kind": "floor",
+   "coords": "normal",
+   "base": "orange_concrete",
+   "rules": [
+    {
+     "when": "r<.92",
+     "blocks": "white_concrete"
+    },
+    {
+     "when": "r<.85",
+     "blocks": "orange_concrete"
+    },
+    {
+     "when": "r<.85&&r*abs(sin(a*6))<.16",
+     "blocks": "white_concrete"
+    }
+   ]
+  },
+  {
    "id": "bersaglio",
-   "name": "Bersaglio",
+   "name": "Target|Bersaglio",
    "kind": "floor",
    "coords": "center",
    "base": "white_concrete",
@@ -716,7 +762,7 @@
   },
   {
    "id": "scacchi_radiali",
-   "name": "Scacchi radiali",
+   "name": "Radial checkerboard|Scacchi radiali",
    "kind": "floor",
    "coords": "center",
    "base": "white_concrete",
@@ -730,7 +776,7 @@
  ],
  "palettes": [
   {
-   "name": "Ciano",
+   "name": "Cyan|Ciano",
    "blocks": [
     "cyan_wool",
     "dark_prismarine",
@@ -740,7 +786,7 @@
    ]
   },
   {
-   "name": "Oro",
+   "name": "Gold|Oro",
    "blocks": [
     "yellow_terracotta",
     "yellow_wool",
@@ -750,7 +796,7 @@
    ]
   },
   {
-   "name": "Smeraldo",
+   "name": "Emerald|Smeraldo",
    "blocks": [
     "green_wool",
     "moss_block",
@@ -760,7 +806,7 @@
    ]
   },
   {
-   "name": "Viola",
+   "name": "Purple|Viola",
    "blocks": [
     "obsidian",
     "purple_concrete",
@@ -770,7 +816,7 @@
    ]
   },
   {
-   "name": "Abisso",
+   "name": "Abyss|Abisso",
    "blocks": [
     "obsidian",
     "blue_terracotta",
@@ -780,7 +826,7 @@
    ]
   },
   {
-   "name": "Redstone",
+   "name": "Redstone|Redstone",
    "blocks": [
     "blackstone",
     "red_nether_bricks",
@@ -790,7 +836,7 @@
    ]
   },
   {
-   "name": "Ciliegia",
+   "name": "Cherry|Ciliegia",
    "blocks": [
     "magenta_terracotta",
     "magenta_concrete",
@@ -800,7 +846,7 @@
    ]
   },
   {
-   "name": "Rame",
+   "name": "Copper|Rame",
    "blocks": [
     "brown_terracotta",
     "orange_terracotta",
@@ -810,7 +856,7 @@
    ]
   },
   {
-   "name": "Ghiaccio",
+   "name": "Ice|Ghiaccio",
    "blocks": [
     "blue_ice",
     "light_blue_concrete",
@@ -820,7 +866,7 @@
    ]
   },
   {
-   "name": "Mono",
+   "name": "Mono|Mono",
    "blocks": [
     "black_concrete",
     "gray_concrete",
@@ -830,7 +876,7 @@
    ]
   },
   {
-   "name": "Pietra",
+   "name": "Stone|Pietra",
    "blocks": [
     "deepslate",
     "stone",
@@ -840,7 +886,7 @@
    ]
   },
   {
-   "name": "Bosco",
+   "name": "Forest|Bosco",
    "blocks": [
     "dark_oak_planks",
     "spruce_planks",
@@ -852,51 +898,51 @@
  ],
  "shapes": [
   {
-   "name": "Disco",
+   "name": "Disc|Disco",
    "formula": "1"
   },
   {
-   "name": "Foro",
+   "name": "Hole|Foro",
    "formula": "r>0.25"
   },
   {
-   "name": "Anello",
+   "name": "Ring|Anello",
    "formula": "r>0.55"
   },
   {
-   "name": "Croce",
+   "name": "Cross|Croce",
    "formula": "abs(x)<0.2||abs(z)<0.2"
   },
   {
-   "name": "Spicchi",
+   "name": "Slices|Spicchi",
    "formula": "sin(a*4)>0"
   },
   {
-   "name": "Stella",
+   "name": "Star|Stella",
    "formula": "r<0.6+sin(a*5)*0.3"
   },
   {
-   "name": "Spirale",
+   "name": "Spiral|Spirale",
    "formula": "sin(r*8+a*2)>0"
   },
   {
-   "name": "Scacchi",
+   "name": "Checkers|Scacchi",
    "formula": "mod(floor(x*4)+floor(z*4),2)==0"
   },
   {
-   "name": "Punti",
+   "name": "Dots|Punti",
    "formula": "random()<0.15"
   },
   {
-   "name": "Mezzo",
+   "name": "Half|Mezzo",
    "formula": "x>0"
   },
   {
-   "name": "Griglia",
+   "name": "Grid|Griglia",
    "formula": "mod(x*5,1)<0.35||mod(z*5,1)<0.35"
   },
   {
-   "name": "Cerchi",
+   "name": "Circles|Cerchi",
    "formula": "sin(r*14)>0"
   }
  ]

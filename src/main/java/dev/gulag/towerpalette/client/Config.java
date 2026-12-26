@@ -6,6 +6,8 @@ import com.google.gson.JsonParseException;
 import dev.gulag.towerpalette.Platform;
 import dev.gulag.towerpalette.TowerPaletteMod;
 
+import net.minecraft.client.MinecraftClient;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,6 +20,8 @@ public final class Config {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
     private static Config instance;
 
+    /** "en" o "it". Vuoto = quella di Minecraft, finche' non si sceglie. */
+    public String language = "";
     public boolean mcpEnabled = false;
     public int mcpPort = 25599;
     /** Chi conosce il token puo' modificare il mondo. */
@@ -36,7 +40,7 @@ public final class Config {
                     Config read = GSON.fromJson(Files.readString(file), Config.class);
                     if (read != null) instance = read;
                 } catch (IOException | JsonParseException e) {
-                    TowerPaletteMod.LOGGER.error("config.json illeggibile, uso i valori predefiniti", e);
+                    TowerPaletteMod.LOGGER.error("config.json is unreadable, using defaults", e);
                 }
             }
             if (instance.mcpToken == null || instance.mcpToken.length() < 16) instance.mcpToken = newToken();
@@ -52,8 +56,12 @@ public final class Config {
             Files.createDirectories(dir());
             Files.writeString(dir().resolve("config.json"), GSON.toJson(this));
         } catch (IOException e) {
-            TowerPaletteMod.LOGGER.error("Salvataggio config non riuscito", e);
+            TowerPaletteMod.LOGGER.error("Could not save config", e);
         }
+    }
+
+    public boolean italian() {
+        return language == null || language.isEmpty() ? MinecraftClient.getInstance().options.language.startsWith("it") : language.equals("it");
     }
 
     public static String newToken() {

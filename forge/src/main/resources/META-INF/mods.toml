@@ -8,7 +8,7 @@ version = "${version}"
 displayName = "TowerPalette"
 authors = "Gulag"
 displayTest = "IGNORE_ALL_VERSION"
-description = "Editor modulare per torri dropper: segmenti, pattern matematici, moduli trascinabili e connettore MCP per l'IA."
+description = "In-game editor for dropper towers: segments, formula patterns, draggable obstacles and an MCP connector for AI. English and Italian."
 
 [[dependencies.towerpalette]]
 modId = "forge"

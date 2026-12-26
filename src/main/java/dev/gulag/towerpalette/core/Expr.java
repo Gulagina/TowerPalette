@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import static dev.gulag.towerpalette.core.Lang.t;
+
 /**
  * Formula matematica compilata, con la sintassi delle espressioni WorldEdit.
  * I confronti valgono 1 o 0; una formula e' "vera" quando il risultato e' maggiore di 0.
@@ -25,12 +27,12 @@ public final class Expr {
     public boolean test(double[] vars) { return root.eval(vars) > 0; }
 
     public static Expr parse(String source) {
-        if (source == null || source.isBlank()) throw new IllegalArgumentException("Formula vuota");
-        if (source.length() > MAX_LENGTH) throw new IllegalArgumentException("Formula troppo lunga (max " + MAX_LENGTH + ")");
+        if (source == null || source.isBlank()) throw new IllegalArgumentException(t("Empty formula", "Formula vuota"));
+        if (source.length() > MAX_LENGTH) throw new IllegalArgumentException(t("Formula too long (max ", "Formula troppo lunga (max ") + MAX_LENGTH + ")");
         Parser p = new Parser(source.toLowerCase(Locale.ROOT));
         Node n = p.ternary();
         p.skip();
-        if (p.pos < p.s.length()) throw p.error("carattere inatteso '" + p.s.charAt(p.pos) + "'");
+        if (p.pos < p.s.length()) throw p.error(t("unexpected character '", "carattere inatteso '") + p.s.charAt(p.pos) + "'");
         return new Expr(n);
     }
 
@@ -41,7 +43,7 @@ public final class Expr {
         Parser(String s) { this.s = s; }
 
         IllegalArgumentException error(String m) {
-            return new IllegalArgumentException("Formula, posizione " + (pos + 1) + ": " + m);
+            return new IllegalArgumentException(t("Formula, position ", "Formula, posizione ") + (pos + 1) + ": " + m);
         }
 
         void skip() { while (pos < s.length() && Character.isWhitespace(s.charAt(pos))) pos++; }
@@ -53,10 +55,10 @@ public final class Expr {
             return true;
         }
 
-        void expect(String token) { if (!eat(token)) throw error("manca '" + token + "'"); }
+        void expect(String token) { if (!eat(token)) throw error(t("missing '", "manca '") + token + "'"); }
 
         Node ternary() {
-            if (++depth > MAX_DEPTH) throw error("troppi livelli annidati");
+            if (++depth > MAX_DEPTH) throw error(t("too many nested levels", "troppi livelli annidati"));
             Node result = or();
             if (eat("?")) {
                 Node cond = result;
@@ -126,7 +128,7 @@ public final class Expr {
         }
 
         Node unary() {
-            if (++depth > MAX_DEPTH) throw error("troppi livelli annidati");
+            if (++depth > MAX_DEPTH) throw error(t("too many nested levels", "troppi livelli annidati"));
             Node n;
             if (eat("-")) { Node a = unary(); n = v -> -a.eval(v); }
             else if (eat("+")) n = unary();
@@ -141,7 +143,7 @@ public final class Expr {
 
         Node primary() {
             skip();
-            if (pos >= s.length()) throw error("formula incompleta");
+            if (pos >= s.length()) throw error(t("incomplete formula", "formula incompleta"));
             char c = s.charAt(pos);
             if (eat("(")) { Node n = ternary(); expect(")"); return n; }
             int start = pos;
@@ -150,11 +152,11 @@ public final class Expr {
                 try {
                     double d = Double.parseDouble(s.substring(start, pos));
                     return v -> d;
-                } catch (NumberFormatException e) { throw error("numero non valido"); }
+                } catch (NumberFormatException e) { throw error(t("invalid number", "numero non valido")); }
             }
             while (pos < s.length() && (Character.isLetterOrDigit(s.charAt(pos)) || s.charAt(pos) == '_')) pos++;
             String id = s.substring(start, pos);
-            if (id.isEmpty()) throw error("carattere inatteso '" + c + "'");
+            if (id.isEmpty()) throw error(t("unexpected character '", "carattere inatteso '") + c + "'");
             if (eat("(")) return call(id);
             int index = NAMES.indexOf(id);
             if (index >= 0) return v -> v[index];
@@ -163,7 +165,7 @@ public final class Expr {
                 case "e" -> v -> Math.E;
                 case "true" -> v -> 1;
                 case "false" -> v -> 0;
-                default -> throw error("variabile sconosciuta '" + id + "'");
+                default -> throw error(t("unknown variable '", "variabile sconosciuta '") + id + "'");
             };
         }
 
@@ -199,7 +201,7 @@ public final class Expr {
                 case "clamp/3" -> v -> Math.max(b.eval(v), Math.min(c.eval(v), a.eval(v)));
                 case "noise/3" -> v -> noise(a.eval(v), b.eval(v), c.eval(v));
                 case "random/0" -> v -> v[RANDOM];
-                default -> throw error("funzione sconosciuta '" + id + "' con " + n + " argomenti");
+                default -> throw error(t("unknown function '", "funzione sconosciuta '") + id + t("' with ", "' con ") + n + t(" arguments", " argomenti"));
             };
         }
     }

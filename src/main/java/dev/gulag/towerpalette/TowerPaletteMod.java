@@ -28,7 +28,7 @@ public final class TowerPaletteMod {
             req = JsonParser.parseString(text).getAsJsonObject();
             id = req.get("req").getAsInt();
         } catch (JsonParseException | IllegalStateException | NullPointerException | NumberFormatException e) {
-            LOGGER.warn("Richiesta non valida da {}", player.getGameProfile().getName());
+            LOGGER.warn("Invalid request from {}", player.getGameProfile().getName());
             return;
         }
         TowerServer.handle(player, req, response -> {

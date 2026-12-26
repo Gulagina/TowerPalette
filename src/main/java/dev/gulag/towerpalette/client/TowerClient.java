@@ -9,6 +9,7 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import dev.gulag.towerpalette.Platform;
 import dev.gulag.towerpalette.TowerPaletteMod;
 import dev.gulag.towerpalette.client.mcp.McpServer;
+import dev.gulag.towerpalette.core.Lang;
 import dev.gulag.towerpalette.core.PatternDef;
 import dev.gulag.towerpalette.core.Presets;
 import dev.gulag.towerpalette.core.Tower;
@@ -25,6 +26,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
+import static dev.gulag.towerpalette.core.Lang.t;
+
 /** Lato client: tasto, comandi e canale richiesta/risposta. Tutto sul thread del client. */
 public final class TowerClient {
     private static final Map<Integer, CompletableFuture<JsonObject>> PENDING = new HashMap<>();
@@ -33,19 +36,23 @@ public final class TowerClient {
     /** Cresce a ogni risposta: le viste sanno quando ridisegnarsi. */
     private static int revision;
 
-    /** Il tasto, da registrare all'avvio. */
+    /** Il tasto, da registrare all'avvio. Il nome e' la chiave in assets/towerpalette/lang e in options.txt: cambiarlo fa perdere il tasto scelto. */
     public static final KeyBinding OPEN = new KeyBinding("Apri editor torre", GLFW.GLFW_KEY_K, "TowerPalette");
 
     private TowerClient() {}
 
-    public static void started() { if (Config.get().mcpEnabled) McpServer.start(); }
+    public static void started() {
+        Lang.client(Config.get().italian());
+        if (Config.get().mcpEnabled) McpServer.start(); }
 
     public static void stopping() {
         AgentChat.stop();
         McpServer.stop();
     }
 
-    public static void tick() { while (OPEN.wasPressed()) MinecraftClient.getInstance().setScreen(new TowerScreen()); }
+    public static void tick() {
+        Lang.client(Config.get().italian()); // segue anche la lingua di Minecraft
+        while (OPEN.wasPressed()) MinecraftClient.getInstance().setScreen(new TowerScreen()); }
 
     /** Risposta del server. Va chiamata sul thread del client, come tutto il resto qui. */
     public static void receive(String text) { receive(JsonParser.parseString(text).getAsJsonObject()); }
@@ -55,7 +62,7 @@ public final class TowerClient {
         revision++;
         List<CompletableFuture<JsonObject>> open = List.copyOf(PENDING.values());
         PENDING.clear();
-        open.forEach(f -> f.complete(failure("Mondo chiuso")));
+        open.forEach(f -> f.complete(failure(t("World closed", "Mondo chiuso"))));
         AgentChat.stop();
     }
 
@@ -67,13 +74,13 @@ public final class TowerClient {
                 .then(TowerClient.<S>literal("undo").executes(c -> { command("undo"); return 1; }))
                 .then(TowerClient.<S>literal("detect").executes(c -> { command("detect"); return 1; }))
                 .then(TowerClient.<S>literal("apply").executes(c -> { command("apply"); return 1; }))
-                .then(TowerClient.<S>literal("pattern").then(RequiredArgumentBuilder.<S, String>argument("nome;base;regole;!", StringArgumentType.greedyString())
-                        .executes(c -> { addPattern(StringArgumentType.getString(c, "nome;base;regole;!")); return 1; }))));
+                .then(TowerClient.<S>literal("pattern").then(RequiredArgumentBuilder.<S, String>argument("name;base;rules;!", StringArgumentType.greedyString())
+                        .executes(c -> { addPattern(StringArgumentType.getString(c, "name;base;rules;!")); return 1; }))));
         dispatcher.register(TowerClient.<S>literal("ai")
                 .then(TowerClient.<S>literal("reset").executes(c -> { AgentChat.reset(); return 1; }))
                 .then(TowerClient.<S>literal("stop").executes(c -> { AgentChat.stop(); return 1; }))
-                .then(RequiredArgumentBuilder.<S, String>argument("richiesta", StringArgumentType.greedyString())
-                        .executes(c -> { AgentChat.ask(StringArgumentType.getString(c, "richiesta")); return 1; })));
+                .then(RequiredArgumentBuilder.<S, String>argument("request", StringArgumentType.greedyString())
+                        .executes(c -> { AgentChat.ask(StringArgumentType.getString(c, "request")); return 1; })));
     }
 
     private static <S> LiteralArgumentBuilder<S> literal(String name) { return LiteralArgumentBuilder.literal(name); }
@@ -83,9 +90,9 @@ public final class TowerClient {
             int before = PatternLibrary.custom().size();
             PatternDef p = PatternLibrary.addCompact(text);
             boolean added = PatternLibrary.custom().size() > before;
-            chat("Pattern \"" + p.name + "\" " + (added ? "aggiunto" : "già presente") + ": premi K, scegli un segmento e apri Pattern", true);
+            chat("Pattern \"" + p.name + "\" " + (added ? t("added", "aggiunto") : t("already there", "già presente")) + t(": press K, choose a segment and open Pattern", ": premi K, scegli un segmento e apri Pattern"), true);
         } catch (IllegalArgumentException | IllegalStateException e) {
-            chat("Pattern non aggiunto. " + e.getMessage(), false);
+            chat(t("Pattern not added. ", "Pattern non aggiunto. ") + e.getMessage(), false);
         }
     }
 
@@ -129,15 +136,16 @@ public final class TowerClient {
 
     /** Invia un'operazione al server. Il risultato arriva sempre, anche per gli errori, con ok e message. */
     public static CompletableFuture<JsonObject> request(JsonObject req) {
-        if (MinecraftClient.getInstance().player == null) return CompletableFuture.completedFuture(failure("Entra prima in un mondo"));
+        if (MinecraftClient.getInstance().player == null) return CompletableFuture.completedFuture(failure(t("Join a world first", "Entra prima in un mondo")));
         if (!Platform.serverHasMod()) {
-            return CompletableFuture.completedFuture(failure("Questo server non ha la mod TowerPalette"));
+            return CompletableFuture.completedFuture(failure(t("This server does not have the TowerPalette mod", "Questo server non ha la mod TowerPalette")));
         }
         int id = nextId++;
         req.addProperty("req", id);
+        req.addProperty("lang", Lang.italian() ? "it" : "en");
         String text = req.toString();
         if (text.getBytes(StandardCharsets.UTF_8).length > TowerPaletteMod.MAX_REQUEST) {
-            return CompletableFuture.completedFuture(failure("Richiesta troppo grande"));
+            return CompletableFuture.completedFuture(failure(t("Request too large", "Richiesta troppo grande")));
         }
         CompletableFuture<JsonObject> f = new CompletableFuture<>();
         PENDING.put(id, f);

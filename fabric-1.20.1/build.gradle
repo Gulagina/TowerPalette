@@ -45,6 +45,8 @@ loom {
 
 processResources {
     filteringCharset = 'UTF-8'
+    // La guida pubblicata e' la stessa che l'IA legge dal connettore.
+    from('../docs/AI_GUIDE.md') { into 'towerpalette' }
     // Il test automatico esiste solo in sviluppo: si attiva con -Pautotest.
     def autotest = project.hasProperty('autotest')
     inputs.property "version", project.version

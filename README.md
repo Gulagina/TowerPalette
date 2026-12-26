@@ -1,141 +1,138 @@
 # TowerPalette
 
-**Costruisci e ridipingi torri dropper in Minecraft con pattern matematici, un menu visuale e, se vuoi, l'aiuto di un'IA.**
+**English** | [Italiano](README.it.md)
 
-![Torre con spirale arcobaleno, mezza anguria e mezza arancia](docs/img/frutta.jpg)
+**Build and repaint Minecraft dropper towers with formula patterns, a visual menu and, if you like, help from an AI.**
 
-*An in-game editor for Minecraft dropper towers: formula-based patterns, draggable obstacles and an optional local AI connector. The interface is in Italian.*
+![Tower with a rainbow spiral, half a watermelon and half an orange](docs/img/frutta.jpg)
 
 | Minecraft | Loader |
 |---|---|
-| 1.20.4 | Fabric (con Fabric API) |
-| 1.20.1 | Fabric (con Fabric API) |
+| 1.20.4 | Fabric (with Fabric API) |
+| 1.20.1 | Fabric (with Fabric API) |
 | 1.20.1 | Forge 47 |
 
-## Cosa fa
+## What it does
 
-- **Segmenti:** dividi la torre in fasce, ognuna con il suo pattern per i muri e per i piani.
-- **40 pattern inclusi**, più quelli che crei tu con formule e blocchi a scelta.
-- **Ostacoli trascinabili:** vetri, lava, slime, end rod e travi si spostano in altezza dal menu.
-- **Sicura:** vetri, lava, slime ed end rod non vengono dipinti, e le ultime 20 modifiche ai blocchi si annullano.
-- **Torre pronta** da piazzare con un clic.
-- **Pattern in un comando:** si incolla in chat ed è subito nella lista.
+- **Segments:** split the tower into bands, each with its own wall and floor pattern.
+- **42 built-in patterns**, plus your own made from formulas and any blocks.
+- **Draggable obstacles:** move glass, lava, slime, end rods and beams up and down from the menu.
+- **Safe:** glass, lava, slime and end rods are never painted over, and the last 20 block changes can be undone.
+- **A ready-made tower**, placed with one click.
+- **Patterns in one command:** paste it in chat and it is in your list.
+- **English and Italian:** choose the language in **Settings**, top right.
 
-## Installazione
+## Install
 
-1. Prendi il jar giusto per il tuo gioco. Quelli pubblicati sono nella pagina [Releases](https://github.com/Gulagina/TowerPalette/releases); altrimenti si [compilano](#per-chi-sviluppa).
-2. Mettilo nella cartella `mods`. Con Fabric serve anche Fabric API.
-3. In un server la mod va installata anche lì, e bisogna essere operatori.
+1. Download the jar for your game from [Releases](https://github.com/Gulagina/TowerPalette/releases/latest).
+2. Put it in the `mods` folder. Fabric also needs Fabric API.
+3. On a server the mod must be installed there too, and you must be an operator.
 
-## Primi passi
+## First steps
 
-1. In un mondo premi **K**, oppure scrivi `/tower`.
-2. Se hai già una torre rotonda, mettiti dentro vicino al centro e premi **Rileva torre qui**. Altrimenti premi **Spawna Torre di Gulag** in un posto libero: sostituisce i blocchi nell'area.
-3. Clicca un segmento, scegli un pattern e premi **Applica segmento**.
+1. In a world press **K** or type `/tower`.
+2. If you already have a round tower, stand inside near the center and press **Detect tower here**. Otherwise press **Spawn Gulag's Tower** in a free place: it replaces the blocks in the area.
+3. Click a segment, choose a pattern and press **Apply segment**.
 
-![Il menu: torre a sinistra, pattern a destra](docs/img/menu.png)
+![The menu: tower on the left, patterns on the right](docs/img/menu.png)
 
-| Spawn | Vetri | Finale |
+| Spawn | Glass | Final |
 |---|---|---|
-| ![Spawn](docs/img/torre_spawn.jpg) | ![Vetri](docs/img/torre_vetri.jpg) | ![Finale](docs/img/torre_finale.jpg) |
+| ![Spawn](docs/img/torre_spawn.jpg) | ![Glass](docs/img/torre_vetri.jpg) | ![Final](docs/img/torre_finale.jpg) |
 
-## Alcuni pattern inclusi
+## Some built-in patterns
 
 <table>
-<tr><td align="center"><img src="docs/img/p_aurora.jpg" alt="Nastri di aurora"><br>Nastri di aurora</td><td align="center"><img src="docs/img/p_vene_plasma.jpg" alt="Vene di plasma"><br>Vene di plasma</td><td align="center"><img src="docs/img/p_onde_ciliegia.jpg" alt="Onde rosa e ciliegia"><br>Onde rosa e ciliegia</td></tr>
-<tr><td align="center"><img src="docs/img/p_onde_smeraldo.jpg" alt="Onde di smeraldo"><br>Onde di smeraldo</td><td align="center"><img src="docs/img/p_rombi_ciano.jpg" alt="Rombi ciano obliqui"><br>Rombi ciano obliqui</td><td align="center"><img src="docs/img/p_viola_oro.jpg" alt="Viola, ossidiana e stelle d'oro"><br>Viola, ossidiana e stelle d'oro</td></tr>
-<tr><td align="center"><img src="docs/img/p_doppia_elica.jpg" alt="Doppia elica"><br>Doppia elica</td><td align="center"><img src="docs/img/p_montagne.jpg" alt="Montagne"><br>Montagne</td><td align="center"><img src="docs/img/p_zigzag.jpg" alt="Zig-zag"><br>Zig-zag</td></tr>
+<tr><td align="center"><img src="docs/img/p_aurora.jpg" alt="Aurora ribbons"><br>Aurora ribbons</td><td align="center"><img src="docs/img/p_vene_plasma.jpg" alt="Plasma veins"><br>Plasma veins</td><td align="center"><img src="docs/img/p_onde_ciliegia.jpg" alt="Pink cherry waves"><br>Pink cherry waves</td></tr>
+<tr><td align="center"><img src="docs/img/p_onde_smeraldo.jpg" alt="Emerald waves"><br>Emerald waves</td><td align="center"><img src="docs/img/p_rombi_ciano.jpg" alt="Slanted cyan diamonds"><br>Slanted cyan diamonds</td><td align="center"><img src="docs/img/p_viola_oro.jpg" alt="Purple, obsidian and gold stars"><br>Purple, obsidian and gold stars</td></tr>
+<tr><td align="center"><img src="docs/img/p_doppia_elica.jpg" alt="Double helix"><br>Double helix</td><td align="center"><img src="docs/img/p_montagne.jpg" alt="Mountains"><br>Mountains</td><td align="center"><img src="docs/img/p_zigzag.jpg" alt="Zigzag"><br>Zigzag</td></tr>
 </table>
 
-I blocchi di ogni pattern si cambiano nella scheda **Colori**, a mano o con una palette pronta:
+Change the blocks of any pattern in the **Colors** tab, by hand or with a ready-made palette:
 
-![Scheda Colori](docs/img/colori.png)
+![Colors tab](docs/img/colori.png)
 
-## Pattern con un solo comando
+## Patterns in one command
 
-Incolla il comando nella chat di Minecraft. Il pattern compare nella scheda **Pattern**; il mondo non cambia finché non premi **Applica segmento**.
+Paste the command in the Minecraft chat. The pattern appears in the **Pattern** tab; the world does not change until you press **Apply segment**.
 
-### Spirale arcobaleno
-
-```
-/tower pattern Spirale arcobaleno;$c=_concrete;$s=2%white$c,2%orange$c;$p=mod(a*24/pi-y,48);96%blue$c,$s;$p<34 96%purple$c,$s;$p<20 light_blue$c;$p<16 lime$c;$p<12 yellow$c;$p<8 orange$c;$p<4 red$c;!
-```
-
-![Spirale arcobaleno vista dall'alto](docs/img/arcobaleno.jpg)
-
-### Piano anguria e piano arancia
-
-Per i piani, premi **Vedi** finché mostra **piani** prima di scegliere il disegno. Il pattern colora solo i blocchi che ci sono già: su un piano a semicerchio esce mezza fetta, come nella prima immagine.
+### Rainbow spiral
 
 ```
-/tower pattern Piano anguria;@floor;@normal;$c=_concrete;green$c;r<.9 lime$c;r<.83 white$c;r<.76 red$c;r<.7&&noise(x*18,0,z*18)>.83 black$c;!
+/tower pattern Rainbow;$c=_concrete;$s=2%white$c,2%orange$c;$p=mod(a*24/pi-y,48);96%blue$c,$s;$p<34 96%purple$c,$s;$p<20 light_blue$c;$p<16 lime$c;$p<12 yellow$c;$p<8 orange$c;$p<4 red$c;!
+```
+
+![Rainbow spiral seen from above](docs/img/arcobaleno.jpg)
+
+### Watermelon and orange floors
+
+Both are built in. For floors, press **View** until it says **floors** before choosing the design. Patterns only color blocks that already exist: on a half-circle floor you get half a slice, as in the first picture.
+
+```
+/tower pattern Watermelon;@floor;@normal;$c=_concrete;green$c;r<.9 lime$c;r<.83 white$c;r<.76 red$c;r<.7&&noise(x*18,0,z*18)>.83 black$c;!
 ```
 
 ```
-/tower pattern Piano arancia;@floor;@normal;$c=_concrete;orange$c;r<.92 white$c;r<.85 orange$c;r<.85&&r*abs(sin(a*6))<.16 white$c;!
+/tower pattern Orange slice;@floor;@normal;$c=_concrete;orange$c;r<.92 white$c;r<.85 orange$c;r<.85&&r*abs(sin(a*6))<.16 white$c;!
 ```
 
-### Come si scrive
+### How to write one
 
 ```
-/tower pattern NOME;BASE;FORMULA BLOCCHI;FORMULA BLOCCHI;!
+/tower pattern NAME;BASE;FORMULA BLOCKS;FORMULA BLOCKS;!
 ```
 
-- **Vince l'ultima regola vera.** Massimo 6 regole e 256 caratteri in tutto.
-- `$p=...` è una sigla: da lì in poi `$p` vale quel testo.
-- `@floor` indica un pattern da piano; `@raw` e `@normal` cambiano coordinate.
-- Il `!` finale è obbligatorio: conferma che la chat non ha tagliato il comando.
+- **The last true rule wins.** At most 6 rules and 256 characters in total.
+- `$p=...` is a shorthand: from there on `$p` stands for that text.
+- `@floor` marks a floor pattern; `@raw` and `@normal` change the coordinates.
+- The final `!` is required: it proves the chat did not cut the command.
 
-Variabili principali: `x y z`, `r` distanza dal centro, `a` angolo, `h` altezza da 0 a 1, `u v` superficie srotolata. Se preferisci, c'è l'editor con anteprima dal vivo:
+Main variables: `x y z`, `r` distance from the center, `a` angle, `h` height from 0 to 1, `u v` unrolled surface. There is also an editor with a live preview:
 
-![Editor dei pattern](docs/img/editor.png)
+![Pattern editor](docs/img/editor.png)
 
-## Usarla con un'IA
+## Using it with an AI
 
-- **Senza collegare niente:** allega [la guida per l'IA](docs/GUIDA_AGENTE.md) a una chat con Claude, ChatGPT o altri e chiedi il pattern che vuoi. Ti darà il comando da incollare.
-- **Collegata al gioco:** in **Impostazioni** accendi il **Connettore MCP**, spento di base. L'IA può guardare la torre e modificarla.
+- **Without connecting anything:** attach [the guide](docs/AI_GUIDE.md) to a chat with Claude, ChatGPT or another AI and ask for the pattern you want. It gives you the command to paste.
+- **Connected to the game:** turn on **MCP connector** in **Settings** (off by default). The AI receives the same guide, can look at the tower and edit it.
 
-Il connettore risponde solo dal tuo PC e solo con un token casuale, creato sul tuo computer. **Non condividere quel token**, il comando o il JSON che lo contengono, né la cartella `config/towerpalette`. Per cambiarlo: **Rigenera token**.
+The connector answers only on your PC and only with a random token created on your computer. **Do not share that token**, the command or JSON that contain it, or the `config/towerpalette` folder. To change it: **New token**.
 
-## Limiti
+## Limits
 
-Per ora funziona bene solo con torri rotonde.
+For now it works well only with round towers.
 
-## Per chi sviluppa
+## Development
+
+Code comments and test output are in Italian.
 
 ### Build
 
-Serve JDK 17.
+JDK 17 is needed. Run each line from the main folder:
 
-    $env:JAVA_HOME = "C:\percorso\del\jdk-17"
-    .\gradlew build              # Fabric 1.20.4, jar in build/libs
-    cd fabric-1.20.1; .\gradlew build    # Fabric 1.20.1, dalla cartella principale
-    cd forge; .\gradlew build            # Forge 1.20.1, dalla cartella principale
+    .\gradlew build                      # Fabric 1.20.4
+    cd fabric-1.20.1; .\gradlew build    # Fabric 1.20.1
+    cd forge; .\gradlew build            # Forge 1.20.1
 
-Ogni build mette il jar nella sua `build/libs`. Le tre versioni condividono codice e numero di versione. Prima di ogni build da distribuire aumentare `mod_version` in `gradle.properties`.
+Each build puts its jar in its own `build/libs`. The three versions share code and version number: raise `mod_version` in `gradle.properties` before each build you distribute.
 
-Test in gioco: `.\gradlew runClient -Pautotest` per le due Fabric; in `forge`, con la variabile `TP_AUTOTEST=1`, `.\gradlew runClient`. Esito in console (`[TP-TEST]`), immagini in `run/screenshots`. Con `TP_PART=foto` rifà le immagini di questo README.
+In-game test: `.\gradlew runClient -Pautotest` for both Fabric versions; in `forge`, set `TP_AUTOTEST=1` and run `.\gradlew runClient`. Results appear in the console (`[TP-TEST]`). `TP_PART=foto` retakes the pictures in this README.
 
-### Cartelle
+### Folders
 
-- `src/main`: codice e risorse comuni. Niente import di Fabric o Forge qui
-- `src/fabric`: ingresso e rete di Fabric, per entrambe le versioni
-- `src/mc1.20.4`, `src/mc1.20.1`: differenze tra le versioni di Minecraft, uguali per ogni loader
-- `fabric-1.20.1/`: solo la build
-- `forge/`: build con ingresso e rete di Forge. `Platform` ha gli stessi metodi della versione Fabric
-- `src/main/java/.../core`: formule, pattern, dati della torre
-- `src/main/java/.../server`: tutto cio' che tocca il mondo
-- `src/main/java/.../client`: schermate, `mcp/` connettore per l'IA
-- `src/main/java/.../devtest`: test automatico, escluso dal jar
-- `src/main/resources/towerpalette/presets.json`: pattern e palette, generati da `tools/gen_presets.py`
-- `src/main/resources/towerpalette/towers.json` e `towers/`: torri pronte
+- `src/main`: shared code and resources. No Fabric or Forge imports here
+- `src/fabric`, `forge/`: entry points and networking for each loader
+- `src/mc1.20.4`, `src/mc1.20.1`: differences between Minecraft versions
+- `src/main/java/.../core`: formulas, patterns, tower data, languages (`Lang`)
+- `src/main/java/.../server`: everything that touches the world
+- `src/main/java/.../client`: screens, and `mcp/` for the AI connector
+- `src/main/java/.../devtest`: automatic test, left out of the jar
+- `src/main/resources/towerpalette/presets.json`: patterns and palettes, generated by `tools/gen_presets.py`
+- `docs/AI_GUIDE.md`: the guide; it is copied into the jar and served by the connector
 
-### Aggiungere una torre pronta
+### Adding a ready-made tower
 
-1. Copiare la schematic WorldEdit (`.schem`) in `src/main/resources/towerpalette/towers/`. Il primo livello deve essere il terreno.
-2. Aggiungere una voce in `towers.json`. Tutte le misure sono relative all'angolo minimo della schematic:
-   - `cx`, `cz`: asse della torre; `radius`, `yMin`, `yMax`: ingombro
-   - `spawn`: dove appare il giocatore
-   - `segments`: nome, quote, raggio e pattern di partenza
+1. Put the WorldEdit schematic (`.schem`) in `src/main/resources/towerpalette/towers/`. Its first layer must be the ground.
+2. Add an entry to `towers.json`. Measures are relative to the schematic's minimum corner: `cx`, `cz` (axis), `radius`, `yMin`, `yMax`, `spawn` and `segments`. Names are written `English|Italian`.
 
-Moduli, anelli e contorno vengono riconosciuti da soli dopo il piazzamento.
+Modules, rings and the contour are recognized after placing.

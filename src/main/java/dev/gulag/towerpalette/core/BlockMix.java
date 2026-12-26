@@ -16,6 +16,8 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static dev.gulag.towerpalette.core.Lang.t;
+
 /** Miscela di blocchi in stile WorldEdit: {@code 70%blackstone,30%end_rod[facing=up]}. */
 public final class BlockMix {
     /** Basta per centinaia di blocchi e tiene un segmento dentro la dimensione massima di una richiesta. */
@@ -54,13 +56,13 @@ public final class BlockMix {
     }
 
     public static BlockMix parse(String text) {
-        if (text != null && text.length() > MAX_LENGTH) throw new IllegalArgumentException("Lista blocchi troppo lunga");
+        if (text != null && text.length() > MAX_LENGTH) throw new IllegalArgumentException(t("Block list too long", "Lista blocchi troppo lunga"));
         return parseAny(text);
     }
 
     /** Senza limite di lunghezza: per gli elenchi scritti dalla mod, che uniscono piu' miscele. */
     public static BlockMix parseAny(String text) {
-        if (text == null || text.isBlank()) throw new IllegalArgumentException("Nessun blocco indicato");
+        if (text == null || text.isBlank()) throw new IllegalArgumentException(t("No block given", "Nessun blocco indicato"));
         BlockMix mix = new BlockMix();
         double total = 0;
         for (String part : text.trim().split(",(?![^\\[]*])")) {
@@ -77,14 +79,14 @@ public final class BlockMix {
             try {
                 state = BlockArgumentParser.block(Registries.BLOCK.getReadOnlyWrapper(), reader, false).blockState();
             } catch (CommandSyntaxException e) {
-                throw new IllegalArgumentException("Blocco non valido: " + (id.isEmpty() ? "(vuoto)" : id));
+                throw new IllegalArgumentException(t("Invalid block: ", "Blocco non valido: ") + (id.isEmpty() ? t("(empty)", "(vuoto)") : id));
             }
-            if (reader.canRead()) throw new IllegalArgumentException("Blocco non valido: " + id);
+            if (reader.canRead()) throw new IllegalArgumentException(t("Invalid block: ", "Blocco non valido: ") + id);
             total += weight;
             mix.states.add(state);
             mix.cumulative.add(total);
         }
-        if (mix.states.isEmpty()) throw new IllegalArgumentException("Nessun blocco indicato");
+        if (mix.states.isEmpty()) throw new IllegalArgumentException(t("No block given", "Nessun blocco indicato"));
         return mix;
     }
 

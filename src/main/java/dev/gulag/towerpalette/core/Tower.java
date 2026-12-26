@@ -3,6 +3,8 @@ package dev.gulag.towerpalette.core;
 import java.util.ArrayList;
 import java.util.List;
 
+import static dev.gulag.towerpalette.core.Lang.t;
+
 /** Descrizione della torre salvata nel mondo. */
 public final class Tower {
     public double cx, cz;
@@ -105,7 +107,7 @@ public final class Tower {
 
     public Trim trim(String id) {
         for (Trim t : trims) if (t.id.equals(id)) return t;
-        throw new IllegalArgumentException("Bordo inesistente: " + id);
+        throw new IllegalArgumentException(t("Unknown trim: ", "Bordo inesistente: ") + id);
     }
 
     /** Bordi alla quota del segmento. */
@@ -117,11 +119,11 @@ public final class Tower {
 
     public Segment segment(String id) {
         for (Segment s : segments) if (s.id.equals(id)) return s;
-        throw new IllegalArgumentException("Segmento inesistente: " + id);
+        throw new IllegalArgumentException(t("Unknown segment: ", "Segmento inesistente: ") + id);
     }
 
     public Module module(String id) {
         for (Module m : modules) if (m.id.equals(id)) return m;
-        throw new IllegalArgumentException("Modulo inesistente: " + id);
+        throw new IllegalArgumentException(t("Unknown module: ", "Modulo inesistente: ") + id);
     }
 }

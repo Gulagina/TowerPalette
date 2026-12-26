@@ -8,11 +8,13 @@ import net.minecraft.nbt.NbtCompound;
 import java.io.IOException;
 import java.io.InputStream;
 
+import static dev.gulag.towerpalette.core.Lang.t;
+
 /** Schematic Sponge v2 o v3 (.schem di WorldEdit). I blocchi di mod assenti vengono saltati. */
 record Schematic(int width, int height, int length, BlockState[] palette, short[] blocks) {
     static Schematic load(String file) {
         try (InputStream in = Schematic.class.getResourceAsStream("/towerpalette/towers/" + file)) {
-            if (in == null) throw new IllegalStateException("Schematic mancante: " + file);
+            if (in == null) throw new IllegalStateException(t("Missing schematic: ", "Schematic mancante: ") + file);
             NbtCompound root = McVersion.readNbt(in);
             if (root.contains("Schematic")) root = root.getCompound("Schematic");
             NbtCompound section = root.contains("Blocks") ? root.getCompound("Blocks") : root;
@@ -39,7 +41,7 @@ record Schematic(int width, int height, int length, BlockState[] palette, short[
             }
             return new Schematic(w, h, l, palette, blocks);
         } catch (IOException | IndexOutOfBoundsException e) {
-            throw new IllegalStateException("Schematic illeggibile: " + file, e);
+            throw new IllegalStateException(t("Unreadable schematic: ", "Schematic illeggibile: ") + file, e);
         }
     }
 

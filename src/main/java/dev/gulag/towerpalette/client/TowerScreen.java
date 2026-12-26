@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.IntConsumer;
 
+import static dev.gulag.towerpalette.core.Lang.t;
+
 /** Schermata principale: a sinistra lo spaccato della torre tra moduli e segmenti, a destra pattern, colori e opzioni di cio' che e' selezionato. */
 public final class TowerScreen extends PlatformScreen {
     private enum Tab { PATTERN, COLORI, OPZIONI, CONTORNO }
@@ -66,7 +68,7 @@ public final class TowerScreen extends PlatformScreen {
 
     private int px, py, pw, ph, lx, ly, lw, lh, th, rx, rw, cy, ch;
 
-    public TowerScreen() { super(Text.literal("Torre")); }
+    public TowerScreen() { super(Text.literal(t("Tower", "Torre"))); }
 
     public static void select(String id) { selectedId = id; }
 
@@ -94,16 +96,16 @@ public final class TowerScreen extends PlatformScreen {
         relink();
         Tower t = TowerClient.tower();
         int by = py + ph - 23, bw = (pw - 14 - 12) / 4;
-        String apply = mod != null ? "Posiziona" : filter.equals("wall") ? "Applica ai muri" : filter.equals("floor") ? "Applica ai piani" : "Applica segmento";
+        String apply = mod != null ? t("Place", "Posiziona") : filter.equals("wall") ? t("Apply to walls", "Applica ai muri") : filter.equals("floor") ? t("Apply to floors", "Applica ai piani") : t("Apply segment", "Applica segmento");
         addDrawableChild(Ui.button(apply, lx, by, bw, 17, this::applySelected)).active = seg != null || mod != null;
-        addDrawableChild(Ui.button("Applica tutto", lx + bw + 4, by, bw, 17, () -> { if (flush()) send(TowerClient.op("apply", "all")); })).active = t != null;
-        addDrawableChild(Ui.button("Annulla", lx + 2 * (bw + 4), by, bw, 17, () -> send(TowerClient.op("undo"))));
-        addDrawableChild(Ui.button("Impostazioni", lx + 3 * (bw + 4), by, bw, 17, () -> client.setScreen(new SettingsScreen(this))));
+        addDrawableChild(Ui.button(t("Apply all", "Applica tutto"), lx + bw + 4, by, bw, 17, () -> { if (flush()) send(TowerClient.op("apply", "all")); })).active = t != null;
+        addDrawableChild(Ui.button(t("Undo", "Annulla"), lx + 2 * (bw + 4), by, bw, 17, () -> send(TowerClient.op("undo"))));
+        addDrawableChild(Ui.button(t("Settings", "Impostazioni"), lx + 3 * (bw + 4), by, bw, 17, () -> client.setScreen(new SettingsScreen(this))));
         int half = (lw - 4) / 2, y1 = ly + th + 3, x2 = lx + half + 4;
-        addDrawableChild(Ui.button("+ Segmento", lx, y1, half, 15, () -> create("setSegment", "segment"))).active = t != null;
-        addDrawableChild(Ui.button("- Segmento", x2, y1, half, 15, this::removeSegment)).active = t != null && !t.segments.isEmpty();
-        addDrawableChild(Ui.button("+ Modulo", lx, y1 + 17, half, 15, () -> create("setModule", "module"))).active = t != null;
-        addDrawableChild(Ui.button("Moduli default", x2, y1 + 17, half, 15, this::resetModules)).active = t != null;
+        addDrawableChild(Ui.button(t("+ Segment", "+ Segmento"), lx, y1, half, 15, () -> create("setSegment", "segment"))).active = t != null;
+        addDrawableChild(Ui.button(t("- Segment", "- Segmento"), x2, y1, half, 15, this::removeSegment)).active = t != null && !t.segments.isEmpty();
+        addDrawableChild(Ui.button(t("+ Module", "+ Modulo"), lx, y1 + 17, half, 15, () -> create("setModule", "module"))).active = t != null;
+        addDrawableChild(Ui.button(t("Default modules", "Moduli default"), x2, y1 + 17, half, 15, this::resetModules)).active = t != null;
         if (seg != null) initSegment();
         else if (mod != null) initModule();
         else initOverview(t);
@@ -111,9 +113,9 @@ public final class TowerScreen extends PlatformScreen {
 
     private void initOverview(@Nullable Tower t) {
         int y = ly + lh - 18;
-        addDrawableChild(Ui.button("Rileva torre qui", rx, y, rw, 17, this::detect));
+        addDrawableChild(Ui.button(t("Detect tower here", "Rileva torre qui"), rx, y, rw, 17, this::detect));
         if (t != null) return;
-        addDrawableChild(Ui.button("Spawna " + Presets.tower(spawnPreset).name(), rx, y - 20, rw - 20, 17, this::spawnTower));
+        addDrawableChild(Ui.button(t("Spawn ", "Spawna ") + Presets.tower(spawnPreset).name(), rx, y - 20, rw - 20, 17, this::spawnTower));
         addDrawableChild(Ui.button(spawnMenu ? "▲" : "▼", rx + rw - 18, y - 20, 18, 17, () -> { spawnMenu = !spawnMenu; clearAndInit(); }));
         List<Presets.TowerPreset> towers = Presets.towers();
         for (int i = 0; spawnMenu && i < towers.size(); i++) {
@@ -126,7 +128,14 @@ public final class TowerScreen extends PlatformScreen {
         }
     }
 
-    private static String tabName(Tab t) { return t.name().charAt(0) + t.name().substring(1).toLowerCase(Locale.ROOT); }
+    private static String tabName(Tab tab) {
+        return switch (tab) {
+            case PATTERN -> "Pattern";
+            case COLORI -> t("Colors", "Colori");
+            case OPZIONI -> t("Options", "Opzioni");
+            case CONTORNO -> t("Contour", "Contorno");
+        };
+    }
 
     private void initSegment() {
         int third = (rw - 8) / 3;
@@ -144,14 +153,14 @@ public final class TowerScreen extends PlatformScreen {
             case PATTERN -> initPatterns(third);
             case COLORI -> {
                 boolean same = samePattern();
-                String of = filter.equals("floor") ? "piani" : filter.isEmpty() && same ? "muri e piani" : "muri";
-                addDrawableChild(Ui.button("Colori di: " + of, rx, cy, rw, 16, () -> {
+                String of = filter.equals("floor") ? t("floors", "piani") : filter.isEmpty() && same ? t("walls and floors", "muri e piani") : t("walls", "muri");
+                addDrawableChild(Ui.button(t("Colors of: ", "Colori di: ") + of, rx, cy, rw, 16, () -> {
                     filter = filter.equals("floor") ? (same ? "" : "wall") : filter.equals("wall") || !same ? "floor" : "wall";
                     clearAndInit();
                 }));
                 for (int i = 0; i < pattern().layers(); i++) {
                     int layer = i;
-                    addDrawableChild(Ui.field(i == 0 ? "vuoto = blocchi esistenti" : "blocchi", pattern().layer(i), BlockMix.MAX_LENGTH, rx + 32, layerY(i), rw - 32, s -> {
+                    addDrawableChild(Ui.field(i == 0 ? t("empty = existing blocks", "vuoto = blocchi esistenti") : t("blocks", "blocchi"), pattern().layer(i), BlockMix.MAX_LENGTH, rx + 32, layerY(i), rw - 32, s -> {
                         colorTargets().forEach(p -> p.setLayer(layer, s));
                         edited();
                     }));
@@ -179,39 +188,39 @@ public final class TowerScreen extends PlatformScreen {
 
     private void initPatterns(int bw) {
         int y = cy + ch - 16;
-        String label = filter.isEmpty() ? "tutti" : filter.equals("wall") ? "muri" : "piani";
-        addDrawableChild(Ui.button("Vedi: " + label, rx, y, bw, 16, () -> {
+        String label = filter.isEmpty() ? t("all", "tutti") : filter.equals("wall") ? t("walls", "muri") : t("floors", "piani");
+        addDrawableChild(Ui.button(t("View: ", "Vedi: ") + label, rx, y, bw, 16, () -> {
             filter = filter.isEmpty() ? "wall" : filter.equals("wall") ? "floor" : "";
             scroll = 0;
             clearAndInit();
         }));
         boolean custom = PatternLibrary.isCustom(pattern().id);
-        addDrawableChild(Ui.button(custom ? "Modifica" : "Duplica", rx + bw + 4, y, bw, 16, () -> edit(pattern())));
-        addDrawableChild(Ui.button("Elimina", rx + 2 * (bw + 4), y, bw, 16, () -> ask("Eliminare il preset \"" + pattern().name + "\"?",
-                "I segmenti che lo usano non cambiano.", () -> {
+        addDrawableChild(Ui.button(custom ? t("Edit", "Modifica") : t("Duplicate", "Duplica"), rx + bw + 4, y, bw, 16, () -> edit(pattern())));
+        addDrawableChild(Ui.button(t("Delete", "Elimina"), rx + 2 * (bw + 4), y, bw, 16, () -> ask(t("Delete the preset \"", "Eliminare il preset \"") + pattern().name + "\"?",
+                t("Segments that use it do not change.", "I segmenti che lo usano non cambiano."), () -> {
                     PatternLibrary.delete(pattern().id);
-                    status("Preset eliminato", true);
+                    status(t("Preset deleted", "Preset eliminato"), true);
                 }))).active = custom;
     }
 
     private void initOptions() {
         int half = (rw - 4) / 2, x2 = rx + half + 4;
-        addDrawableChild(Ui.field("nome", seg.name, 40, rx, cy, rw, s -> { seg.name = s; edited(); }));
+        addDrawableChild(Ui.field(t("name", "nome"), seg.name, 40, rx, cy, rw, s -> { seg.name = s; edited(); }));
         numberField("Y min", seg.y0, rx + 34, cy + 19, half - 34, v -> seg.y0 = v);
         numberField("Y max", seg.y1, x2 + 34, cy + 19, half - 34, v -> seg.y1 = v);
-        addDrawableChild(new Ui.Slider(rx, cy + 38, half, 1, 128, 1, seg.radius, v -> "Raggio " + (int) v, v -> { seg.radius = (int) v; edited(); }));
-        addDrawableChild(new Ui.Slider(x2, cy + 38, half, 0.25, 4, 0.05, seg.scale, v -> String.format(Locale.ROOT, "Scala %.2f", v), v -> { seg.scale = v; edited(); }));
-        addDrawableChild(new Ui.Slider(rx, cy + 57, half, 0, 360, 5, seg.rotation, v -> "Rotazione " + (int) v + "°", v -> { seg.rotation = v; edited(); }));
-        addDrawableChild(new Ui.Slider(x2, cy + 57, half, 0, 4, 0.1, seg.soft, v -> String.format(Locale.ROOT, "Sfuma bordi %.1f", v), v -> { seg.soft = v; edited(); }));
-        String surface = switch (seg.surface) { case "wall" -> "solo muri"; case "floor" -> "solo piani"; default -> "ovunque"; };
-        addDrawableChild(Ui.button("Dove: " + surface, rx, cy + 76, half, 16, () -> {
+        addDrawableChild(new Ui.Slider(rx, cy + 38, half, 1, 128, 1, seg.radius, v -> t("Radius ", "Raggio ") + (int) v, v -> { seg.radius = (int) v; edited(); }));
+        addDrawableChild(new Ui.Slider(x2, cy + 38, half, 0.25, 4, 0.05, seg.scale, v -> String.format(Locale.ROOT, t("Scale %.2f", "Scala %.2f"), v), v -> { seg.scale = v; edited(); }));
+        addDrawableChild(new Ui.Slider(rx, cy + 57, half, 0, 360, 5, seg.rotation, v -> t("Rotation ", "Rotazione ") + (int) v + "°", v -> { seg.rotation = v; edited(); }));
+        addDrawableChild(new Ui.Slider(x2, cy + 57, half, 0, 4, 0.1, seg.soft, v -> String.format(Locale.ROOT, t("Edge blur %.1f", "Sfuma bordi %.1f"), v), v -> { seg.soft = v; edited(); }));
+        String surface = switch (seg.surface) { case "wall" -> t("walls only", "solo muri"); case "floor" -> t("floors only", "solo piani"); default -> t("everywhere", "ovunque"); };
+        addDrawableChild(Ui.button(t("Where: ", "Dove: ") + surface, rx, cy + 76, half, 16, () -> {
             seg.surface = seg.surface.equals("all") ? "wall" : seg.surface.equals("wall") ? "floor" : "all";
             edited();
             clearAndInit();
         }));
-        addDrawableChild(Ui.button("Rimescola (" + seg.seed + ")", x2, cy + 76, half, 16, () -> { seg.seed++; edited(); clearAndInit(); }));
-        addDrawableChild(Ui.field("maschera: vuoto = cubi pieni", seg.mask, BlockMix.MAX_LENGTH, rx, cy + 95, rw, s -> { seg.mask = s; edited(); }));
-        addDrawableChild(Ui.button("Costruisci guscio", rx, cy + 114, half, 16, () -> {
+        addDrawableChild(Ui.button(t("Shuffle (", "Rimescola (") + seg.seed + ")", x2, cy + 76, half, 16, () -> { seg.seed++; edited(); clearAndInit(); }));
+        addDrawableChild(Ui.field(t("mask: empty = full cubes", "maschera: vuoto = cubi pieni"), seg.mask, BlockMix.MAX_LENGTH, rx, cy + 95, rw, s -> { seg.mask = s; edited(); }));
+        addDrawableChild(Ui.button(t("Build shell", "Costruisci guscio"), rx, cy + 114, half, 16, () -> {
             if (!flush()) return;
             JsonObject o = TowerClient.op("apply", seg.id);
             o.addProperty("shell", true);
@@ -220,8 +229,8 @@ public final class TowerScreen extends PlatformScreen {
         List<Tower.Trim> rings = TowerClient.tower().trims(seg, false);
         if (rings.isEmpty()) return;
         ringBlocks = rings.get(0).blocks;
-        addDrawableChild(Ui.field("blocco degli anelli", ringBlocks, 1000, rx + 34, cy + 133, half - 34, s -> ringBlocks = s));
-        addDrawableChild(Ui.button("Applica anelli (" + rings.size() + ")", x2, cy + 133, half, 16, () -> {
+        addDrawableChild(Ui.field(t("ring block", "blocco degli anelli"), ringBlocks, 1000, rx + 34, cy + 133, half - 34, s -> ringBlocks = s));
+        addDrawableChild(Ui.button(t("Apply rings (", "Applica anelli (") + rings.size() + ")", x2, cy + 133, half, 16, () -> {
             JsonObject o = TowerClient.op("setTrims");
             o.addProperty("segment", seg.id);
             o.addProperty("blocks", ringBlocks);
@@ -240,29 +249,29 @@ public final class TowerScreen extends PlatformScreen {
             contourRadius = now == null ? Math.max(1, seg.radius - 8) : now.radius;
         }
         int half = (rw - 4) / 2, x2 = rx + half + 4;
-        String label = now == null ? "Nessun contorno: riconosci o crea" : "Contorno " + (list.indexOf(now) + 1) + "/" + list.size() + ": Y " + now.y + ", raggio " + now.radius;
+        String label = now == null ? t("No contour: detect or create", "Nessun contorno: riconosci o crea") : t("Contour ", "Contorno ") + (list.indexOf(now) + 1) + "/" + list.size() + ": Y " + now.y + t(", radius ", ", raggio ") + now.radius;
         addDrawableChild(Ui.button(label, rx, cy, rw, 16, () -> {
             contourId = list.get((list.indexOf(now) + 1) % list.size()).id;
             contourBlocks = "";
             clearAndInit();
         })).active = list.size() > 1;
-        addDrawableChild(Ui.field("blocco del contorno", contourBlocks, 1000, rx + 22, cy + 20, rw - 22, s -> contourBlocks = s));
-        addDrawableChild(Ui.button("Applica contorno", rx, cy + 62, half, 16, () -> {
+        addDrawableChild(Ui.field(t("contour block", "blocco del contorno"), contourBlocks, 1000, rx + 22, cy + 20, rw - 22, s -> contourBlocks = s));
+        addDrawableChild(Ui.button(t("Apply contour", "Applica contorno"), rx, cy + 62, half, 16, () -> {
             JsonObject o = TowerClient.op("setTrims", now.id);
             o.addProperty("blocks", contourBlocks);
             send(o);
         })).active = now != null;
-        addDrawableChild(Ui.button("Riconosci", x2, cy + 62, half, 16, () -> send(TowerClient.op("detectContour"))));
+        addDrawableChild(Ui.button(t("Detect", "Riconosci"), x2, cy + 62, half, 16, () -> send(TowerClient.op("detectContour"))));
         numberField("Y", contourY, rx + 34, cy + 86, half - 34, v -> contourY = v, false);
-        numberField("raggio", contourRadius, x2 + 40, cy + 86, half - 40, v -> contourRadius = v, false);
-        addDrawableChild(Ui.button("Crea nuovo", rx, cy + 105, half, 16, () -> {
+        numberField(t("radius", "raggio"), contourRadius, x2 + 40, cy + 86, half - 40, v -> contourRadius = v, false);
+        addDrawableChild(Ui.button(t("Create new", "Crea nuovo"), rx, cy + 105, half, 16, () -> {
             JsonObject o = TowerClient.op("addContour");
             o.addProperty("y", contourY);
             o.addProperty("radius", contourRadius);
             o.addProperty("blocks", contourBlocks);
             if (flush()) send(o);
         }));
-        addDrawableChild(Ui.button("Elimina contorno", x2, cy + 105, half, 16, () -> send(TowerClient.op("removeTrim", now.id)))).active = now != null;
+        addDrawableChild(Ui.button(t("Delete contour", "Elimina contorno"), x2, cy + 105, half, 16, () -> send(TowerClient.op("removeTrim", now.id)))).active = now != null;
     }
 
     /** Il contorno scelto nella scheda, o il primo. */
@@ -275,15 +284,15 @@ public final class TowerScreen extends PlatformScreen {
 
     private void initModule() {
         int half = (rw - 4) / 2, x2 = rx + half + 4;
-        addDrawableChild(Ui.field("nome", mod.name, 40, rx, ly, half, s -> { mod.name = s; edited(); }));
-        addDrawableChild(Ui.field("blocchi", mod.blocks, BlockMix.MAX_LENGTH, x2, ly, half, s -> { mod.blocks = s; edited(); }));
+        addDrawableChild(Ui.field(t("name", "nome"), mod.name, 40, rx, ly, half, s -> { mod.name = s; edited(); }));
+        addDrawableChild(Ui.field(t("blocks", "blocchi"), mod.blocks, BlockMix.MAX_LENGTH, x2, ly, half, s -> { mod.blocks = s; edited(); }));
         int y = shapesY() + 2 * 30;
-        addDrawableChild(Ui.field("forma, es. r>0.5", mod.shape, 1000, rx, y, rw, s -> { mod.shape = s; edited(); }));
-        addDrawableChild(new Ui.Slider(rx, y + 18, half, 1, 80, 1, mod.radius, v -> "Raggio " + (int) v, v -> { mod.radius = (int) v; edited(); }));
-        addDrawableChild(new Ui.Slider(x2, y + 18, half, 1, 16, 1, mod.height, v -> "Altezza " + (int) v, v -> { mod.height = (int) v; edited(); }));
-        addDrawableChild(Ui.button("Aggancia esistenti", rx, y + 37, half, 16, () -> { if (flush()) send(TowerClient.op("captureModule", mod.id)); }));
-        addDrawableChild(Ui.button("Elimina modulo", x2, y + 37, half, 16, () -> ask("Eliminare il modulo \"" + mod.name + "\"?",
-                mod.placed ? "Toglie anche i suoi blocchi dal mondo. Si può annullare." : "", () -> {
+        addDrawableChild(Ui.field(t("shape, e.g. r>0.5", "forma, es. r>0.5"), mod.shape, 1000, rx, y, rw, s -> { mod.shape = s; edited(); }));
+        addDrawableChild(new Ui.Slider(rx, y + 18, half, 1, 80, 1, mod.radius, v -> t("Radius ", "Raggio ") + (int) v, v -> { mod.radius = (int) v; edited(); }));
+        addDrawableChild(new Ui.Slider(x2, y + 18, half, 1, 16, 1, mod.height, v -> t("Height ", "Altezza ") + (int) v, v -> { mod.height = (int) v; edited(); }));
+        addDrawableChild(Ui.button(t("Attach existing", "Aggancia esistenti"), rx, y + 37, half, 16, () -> { if (flush()) send(TowerClient.op("captureModule", mod.id)); }));
+        addDrawableChild(Ui.button(t("Delete module", "Elimina modulo"), x2, y + 37, half, 16, () -> ask(t("Delete the module \"", "Eliminare il modulo \"") + mod.name + "\"?",
+                mod.placed ? t("Also removes its blocks from the world. Can be undone.", "Toglie anche i suoi blocchi dal mondo. Si può annullare.") : "", () -> {
                     dirty = false;
                     JsonObject o = TowerClient.op("removeModule", mod.id);
                     o.addProperty("clear", true);
@@ -353,7 +362,7 @@ public final class TowerScreen extends PlatformScreen {
                 new CompiledPattern(seg.pattern);
                 new CompiledPattern(seg.floorPattern);
                 if (!seg.mask.isBlank()) BlockMix.parse(seg.mask);
-                if (seg.y0 > seg.y1) return "Y min supera Y max";
+                if (seg.y0 > seg.y1) return t("Y min is above Y max", "Y min supera Y max");
             } else if (mod != null) {
                 new CompiledPattern(shape(mod.shape));
             }
@@ -379,7 +388,7 @@ public final class TowerScreen extends PlatformScreen {
 
     private void send(JsonObject o) {
         String op = o.get("op").getAsString();
-        if (List.of("apply", "undo", "placeModule", "moveModule", "resetModules", "spawnTower", "setTrims", "addContour", "removeTrim").contains(op)) status("In corso...", true);
+        if (List.of("apply", "undo", "placeModule", "moveModule", "resetModules", "spawnTower", "setTrims", "addContour", "removeTrim").contains(op)) status(t("Working...", "In corso..."), true);
         TowerClient.request(o).thenAccept(r -> {
             boolean ok = r.get("ok").getAsBoolean();
             if (!ok || !List.of("get", "setSegment", "setModule").contains(op)) status(r.get("message").getAsString(), ok);
@@ -415,7 +424,7 @@ public final class TowerScreen extends PlatformScreen {
             send(o);
         };
         if (TowerClient.tower() == null) go.run();
-        else ask("Rilevare di nuovo la torre?", "Segmenti e moduli attuali vengono sostituiti. I blocchi restano.", go);
+        else ask(t("Detect the tower again?", "Rilevare di nuovo la torre?"), t("Current segments and modules are replaced. Blocks stay.", "Segmenti e moduli attuali vengono sostituiti. I blocchi restano."), go);
     }
 
     private void ask(String title, String message, Runnable yes) {
@@ -428,7 +437,7 @@ public final class TowerScreen extends PlatformScreen {
 
     private void spawnTower() {
         Presets.TowerPreset p = Presets.tower(spawnPreset);
-        ask("Piazzare \"" + p.name() + "\" qui?", "Il centro è la tua posizione. I blocchi nell'area vengono sostituiti. Si può annullare.", () -> {
+        ask(t("Place \"", "Piazzare \"") + p.name() + t("\" here?", "\" qui?"), t("The center is your position. Blocks in the area are replaced. Can be undone.", "Il centro è la tua posizione. I blocchi nell'area vengono sostituiti. Si può annullare."), () -> {
             JsonObject o = TowerClient.op("spawnTower");
             o.addProperty("preset", p.id());
             send(o);
@@ -437,11 +446,11 @@ public final class TowerScreen extends PlatformScreen {
 
     private void removeSegment() {
         if (seg == null) {
-            status("Scegli prima il segmento da togliere", false);
+            status(t("First choose the segment to remove", "Scegli prima il segmento da togliere"), false);
             return;
         }
         String id = seg.id;
-        ask("Togliere il segmento \"" + seg.name + "\"?", "I blocchi nel mondo restano.", () -> {
+        ask(t("Remove the segment \"", "Togliere il segmento \"") + seg.name + "\"?", t("Blocks in the world stay.", "I blocchi nel mondo restano."), () -> {
             dirty = false;
             send(TowerClient.op("removeSegment", id));
             choose("");
@@ -449,7 +458,7 @@ public final class TowerScreen extends PlatformScreen {
     }
 
     private void resetModules() {
-        ask("Riportare i moduli al default?", "Tornano quelli di partenza, alla loro altezza originale. I moduli aggiunti vengono tolti. Si può annullare.", () -> {
+        ask(t("Reset modules to default?", "Riportare i moduli al default?"), t("The original ones return at their original height. Added modules are removed. Can be undone.", "Tornano quelli di partenza, alla loro altezza originale. I moduli aggiunti vengono tolti. Si può annullare."), () -> {
             dirty = false;
             send(TowerClient.op("resetModules"));
         });
@@ -463,7 +472,7 @@ public final class TowerScreen extends PlatformScreen {
             send(o);
         } else if (mod.whole) {
             String id = mod.id;
-            ask("Ricostruire \"" + mod.name + "\"?", "I suoi blocchi attuali vengono sostituiti da blocchi, forma e raggio scelti qui.", () -> send(TowerClient.op("placeModule", id)));
+            ask(t("Rebuild \"", "Ricostruire \"") + mod.name + "\"?", t("Its current blocks are replaced using the blocks, shape and radius chosen here.", "I suoi blocchi attuali vengono sostituiti da blocchi, forma e raggio scelti qui."), () -> send(TowerClient.op("placeModule", id)));
         } else {
             send(TowerClient.op("placeModule", mod.id));
         }
@@ -591,7 +600,7 @@ public final class TowerScreen extends PlatformScreen {
         super.render(c, mx, my, delta);
         c.drawText(textRenderer, title, lx + 1, py + 6, Ui.TEXT, false);
         String head = seg != null ? seg.name + "  Y " + seg.y0 + ".." + seg.y1
-                : mod != null ? mod.name + "  Y " + moduleY(mod) + (mod.placed ? "" : " (non posizionato)") : "";
+                : mod != null ? mod.name + "  Y " + moduleY(mod) + (mod.placed ? "" : t(" (not placed)", " (non posizionato)")) : "";
         c.drawText(textRenderer, Ui.trim(head, rw), rx, py + 6, 0xFFA01878, false);
         c.drawText(textRenderer, Ui.trim(status, pw - 16), lx + 1, py + ph - 34, statusOk ? Ui.TEXT : Ui.ERROR, false);
         if (Ui.inside(mx, my, lx, py + ph - 35, pw - 14, 10) && textRenderer.getWidth(status) > pw - 16) tooltip = Text.literal(status);
@@ -603,7 +612,7 @@ public final class TowerScreen extends PlatformScreen {
                 case COLORI -> drawColors(c, mx, my);
                 case CONTORNO -> drawContour(c, mx, my);
                 case OPZIONI -> {
-                    if (!TowerClient.tower().trims(seg, false).isEmpty()) c.drawText(textRenderer, "Anelli", rx + 1, cy + 137, Ui.TEXT, false);
+                    if (!TowerClient.tower().trims(seg, false).isEmpty()) c.drawText(textRenderer, t("Rings", "Anelli"), rx + 1, cy + 137, Ui.TEXT, false);
                     c.drawText(textRenderer, "Y min", rx + 1, cy + 23, Ui.TEXT, false);
                     c.drawText(textRenderer, "Y max", rx + (rw - 4) / 2 + 5, cy + 23, Ui.TEXT, false);
                 }
@@ -612,8 +621,8 @@ public final class TowerScreen extends PlatformScreen {
             drawModule(c, mx, my);
         } else {
             String hint = t == null
-                    ? "Mettiti dentro la torre, vicino al centro, e premi \"Rileva torre qui\". Trova misure, segmenti, moduli e anelli.\n\nOppure spawna una torre pronta: la freccia apre l'elenco."
-                    : "A destra i segmenti: clicca per scegliere il pattern, trascinalo per spostarlo, trascina i bordi di quello scelto per allungarlo.\n\nA sinistra i moduli: trascina nome o freccia per cambiare altezza.\n\nRotella: zoom. Tasto destro trascinato: scorri.";
+                    ? t("Stand inside the tower, near the center, and press \"Detect tower here\". It finds sizes, segments, modules and rings.\n\nOr spawn a ready-made tower: the arrow opens the list.", "Mettiti dentro la torre, vicino al centro, e premi \"Rileva torre qui\". Trova misure, segmenti, moduli e anelli.\n\nOppure spawna una torre pronta: la freccia apre l'elenco.")
+                    : t("Segments are on the right: click one to choose its pattern, drag it to move it, drag the edges of the selected one to stretch it.\n\nModules are on the left: drag the name or arrow to change height.\n\nWheel: zoom. Right-button drag: scroll.", "A destra i segmenti: clicca per scegliere il pattern, trascinalo per spostarlo, trascina i bordi di quello scelto per allungarlo.\n\nA sinistra i moduli: trascina nome o freccia per cambiare altezza.\n\nRotella: zoom. Tasto destro trascinato: scorri.");
             if (!spawnMenu || t != null) c.drawTextWrapped(textRenderer, Text.literal(hint), rx, ly + 4, rw, Ui.TEXT);
         }
         if (tooltip != null) c.drawTooltip(textRenderer, tooltip, mx, my);
@@ -660,7 +669,7 @@ public final class TowerScreen extends PlatformScreen {
             int end = ax - 9;
             String name = Ui.trim(m.name, end - lx - 3);
             c.drawText(textRenderer, name, end - textRenderer.getWidth(name), r.y, text, false);
-            if (hovered && drag == Drag.NONE) tooltip = Text.literal(m.name + ", Y" + m.y + ": trascina per spostare");
+            if (hovered && drag == Drag.NONE) tooltip = Text.literal(m.name + ", Y" + m.y + t(": drag to move", ": trascina per spostare"));
         }
         c.disableScissor();
         if (zoom > 1) c.drawText(textRenderer, String.format(Locale.ROOT, "x%.1f", zoom), lx + lw - 26, ly + th - 11, 0xFFFFFFFF, true);
@@ -726,14 +735,14 @@ public final class TowerScreen extends PlatformScreen {
             }
         }
         c.disableScissor();
-        if (hover == 0) tooltip = Text.literal("Nuovo preset con formula");
+        if (hover == 0) tooltip = Text.literal(t("New preset from a formula", "Nuovo preset con formula"));
         else if (hover > 0) tooltip = Text.literal(list.get(hover - 1).name + used(list.get(hover - 1)));
     }
 
     /** Dove il segmento usa gia' questo pattern, tra parentesi. Vuoto = da nessuna parte. */
     private String used(PatternDef p) {
         boolean wall = !filter.equals("floor") && seg.pattern.id.equals(p.id), floor = !filter.equals("wall") && seg.floorPattern.id.equals(p.id);
-        return wall && floor ? " (muri e piani)" : wall ? " (muri)" : floor ? " (piani)" : "";
+        return wall && floor ? t(" (walls and floors)", " (muri e piani)") : wall ? t(" (walls)", " (muri)") : floor ? t(" (floors)", " (piani)") : "";
     }
 
     /** Indice della casella: 0 = aggiungi, da 1 i pattern, -1 = nessuna. */
@@ -786,8 +795,8 @@ public final class TowerScreen extends PlatformScreen {
             }
         }
         c.disableScissor();
-        if (hover == 0) tooltip = Text.literal("Aggiungi blocchi");
-        else if (hover > 0) tooltip = Text.literal(parts.get(hover - 1) + ": clic per togliere");
+        if (hover == 0) tooltip = Text.literal(t("Add blocks", "Aggiungi blocchi"));
+        else if (hover > 0) tooltip = Text.literal(parts.get(hover - 1) + t(": click to remove", ": clic per togliere"));
     }
 
     private int blockColumns() { return Math.max(1, (rw - 2) / 20); }
@@ -816,7 +825,7 @@ public final class TowerScreen extends PlatformScreen {
         }
         List<String> parts = BlockMix.parts(pattern().base);
         if (parts.size() == 1) {
-            status("Serve almeno un blocco", false);
+            status(t("At least one block is needed", "Serve almeno un blocco"), false);
             return;
         }
         parts.remove(i - 1);
@@ -850,8 +859,8 @@ public final class TowerScreen extends PlatformScreen {
             if (Ui.inside(mx, my, x, y, 18, 18)) tooltip = Text.literal(TRIMS[i]);
         }
         c.drawText(textRenderer, "Y", rx + 1, cy + 90, Ui.TEXT, false);
-        c.drawText(textRenderer, "Raggio", rx + (rw - 4) / 2 + 5, cy + 90, Ui.TEXT, false);
-        c.drawTextWrapped(textRenderer, Text.literal("Le scale si girano da sole, con il gradino verso il centro."), rx, cy + 126, rw, Ui.TEXT);
+        c.drawText(textRenderer, t("Radius", "Raggio"), rx + (rw - 4) / 2 + 5, cy + 90, Ui.TEXT, false);
+        c.drawTextWrapped(textRenderer, Text.literal(t("Stairs turn by themselves, with the step toward the center.", "Le scale si girano da sole, con il gradino verso il centro.")), rx, cy + 126, rw, Ui.TEXT);
     }
 
     private int trimCount() { return Math.min(TRIMS.length, rw / 20); }

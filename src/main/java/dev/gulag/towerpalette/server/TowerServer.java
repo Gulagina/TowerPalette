@@ -8,6 +8,7 @@ import dev.gulag.towerpalette.TowerPaletteMod;
 import dev.gulag.towerpalette.core.BlockMix;
 import dev.gulag.towerpalette.core.CompiledPattern;
 import dev.gulag.towerpalette.core.CompiledPattern.Frame;
+import dev.gulag.towerpalette.core.Lang;
 import dev.gulag.towerpalette.core.PatternDef;
 import dev.gulag.towerpalette.core.Presets;
 import dev.gulag.towerpalette.core.Tower;
@@ -46,13 +47,15 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+import static dev.gulag.towerpalette.core.Lang.t;
+
 /** Tutta la logica che tocca il mondo. Gira solo sul thread del server. */
 public final class TowerServer {
     private static final int MAX_RADIUS = 128, MAX_ITEMS = 64, MAX_UNDO = 20;
     private static final int MAX_UNDO_BLOCKS = 4_000_000;
     private static final long MAX_FILL = 4_000_000;
     private static final long TICK_BUDGET_NANOS = 30_000_000;
-    private static final String BUSY = "Aspetta la fine della modifica in corso";
+    private static String busy() { return t("Wait for the current edit to finish", "Aspetta la fine della modifica in corso"); }
     private static final Set<Block> NEVER_TOUCH = Set.of(Blocks.BEDROCK, Blocks.BARRIER);
 
     private static MinecraftServer server;
@@ -77,11 +80,11 @@ public final class TowerServer {
             if (read != null) towers = read;
             towers.values().forEach(t -> t.segments.forEach(Tower.Segment::upgrade));
         } catch (IOException | JsonParseException e) {
-            TowerPaletteMod.LOGGER.error("towerpalette.json illeggibile, lo conservo come .bak", e);
+            TowerPaletteMod.LOGGER.error("towerpalette.json is unreadable, keeping it as .bak", e);
             try {
                 Files.move(file(), file().resolveSibling("towerpalette.json.bak"), StandardCopyOption.REPLACE_EXISTING);
             } catch (IOException e2) {
-                TowerPaletteMod.LOGGER.error("Backup non riuscito", e2);
+                TowerPaletteMod.LOGGER.error("Backup failed", e2);
             }
         }
     }
@@ -97,7 +100,7 @@ public final class TowerServer {
             Files.writeString(tmp, Presets.GSON.toJson(towers));
             Files.move(tmp, file(), StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
-            TowerPaletteMod.LOGGER.error("Salvataggio della torre non riuscito", e);
+            TowerPaletteMod.LOGGER.error("Could not save the tower", e);
         }
     }
 
@@ -109,7 +112,7 @@ public final class TowerServer {
                 if (job.step(deadline)) JOBS.poll();
             } catch (RuntimeException e) {
                 JOBS.poll();
-                TowerPaletteMod.LOGGER.error("Modifica interrotta", e);
+                TowerPaletteMod.LOGGER.error("Edit aborted", e);
             }
         }
     }
@@ -117,17 +120,19 @@ public final class TowerServer {
     // ---- richieste ----
 
     public static void handle(ServerPlayerEntity player, JsonObject req, Consumer<JsonObject> reply) {
+        // I client fino alla 1.0.5 non mandano la lingua: erano in italiano.
+        Lang.request(!req.has("lang") || req.get("lang").getAsString().equals("it"));
         if (!player.hasPermissionLevel(2) && !server.isHost(player.getGameProfile())) {
-            reply.accept(result(false, "Serve il permesso da operatore", null));
+            reply.accept(result(false, t("Operator permission is needed", "Serve il permesso da operatore"), null));
             return;
         }
         try {
             dispatch(player, req, reply);
         } catch (IllegalArgumentException | IllegalStateException | JsonParseException | UnsupportedOperationException e) {
-            reply.accept(result(false, e.getMessage() == null ? "Richiesta non valida" : e.getMessage(), towers.get(key(player.getServerWorld()))));
+            reply.accept(result(false, e.getMessage() == null ? t("Invalid request", "Richiesta non valida") : e.getMessage(), towers.get(key(player.getServerWorld()))));
         } catch (RuntimeException e) {
-            TowerPaletteMod.LOGGER.error("Errore nella richiesta {}", req, e);
-            reply.accept(result(false, "Errore interno: " + e, towers.get(key(player.getServerWorld()))));
+            TowerPaletteMod.LOGGER.error("Error in request {}", req, e);
+            reply.accept(result(false, t("Internal error: ", "Errore interno: ") + e, towers.get(key(player.getServerWorld()))));
         }
     }
 
@@ -142,7 +147,7 @@ public final class TowerServer {
     }
 
     private static String str(JsonObject o, String k) {
-        if (!o.has(k) || o.get(k).isJsonNull()) throw new IllegalArgumentException("Manca il campo " + k);
+        if (!o.has(k) || o.get(k).isJsonNull()) throw new IllegalArgumentException(t("Missing field ", "Manca il campo ") + k);
         return o.get(k).getAsString();
     }
 
@@ -157,7 +162,7 @@ public final class TowerServer {
         Tower tower = towers.get(key(world));
         // Le modifiche in corso tengono riferimenti a torre e moduli: non vanno sostituiti sotto di loro.
         check(JOBS.isEmpty() || !Set.of("detect", "setTower", "setModule", "removeModule", "captureModule",
-                "addContour", "setTrims", "removeTrim", "detectContour", "resetModules", "spawnTower").contains(op), BUSY);
+                "addContour", "setTrims", "removeTrim", "detectContour", "resetModules", "spawnTower").contains(op), busy());
         switch (op) {
             case "get" -> {
                 if (tower != null && !tower.scanned && JOBS.isEmpty()) {
@@ -168,18 +173,18 @@ public final class TowerServer {
                 return;
             }
             case "spawnTower" -> {
-                check(tower == null, "In questo mondo c'e' gia' una torre");
+                check(tower == null, t("This world already has a tower", "In questo mondo c'e' gia' una torre"));
                 spawnTower(player, Presets.tower(str(req, "preset")), reply);
                 return;
             }
             case "detect" -> {
                 check(tower == null || (req.has("replace") && req.get("replace").getAsBoolean()),
-                        "Esiste gia' una torre: con replace=true segmenti e moduli attuali vengono sostituiti");
+                        t("A tower already exists: replace=true replaces the current segments and modules", "Esiste gia' una torre: con replace=true segmenti e moduli attuali vengono sostituiti"));
                 Tower found = detect(world, player.getX(), player.getBlockY(), player.getZ());
                 scan(world, found);
                 towers.put(key(world), found);
                 save();
-                reply.accept(result(true, "Torre rilevata: centro " + fmt(found.cx) + ", " + fmt(found.cz) + ", Y " + found.yMin + ".." + found.yMax, found));
+                reply.accept(result(true, t("Tower detected: center ", "Torre rilevata: centro ") + fmt(found.cx) + ", " + fmt(found.cz) + ", Y " + found.yMin + ".." + found.yMax, found));
                 return;
             }
             case "undo" -> { undo(world, reply); return; }
@@ -189,7 +194,7 @@ public final class TowerServer {
                 player.teleport(world, req.get("x").getAsDouble(), req.get("y").getAsDouble(), req.get("z").getAsDouble(),
                         req.has("yaw") ? req.get("yaw").getAsFloat() : player.getYaw(),
                         req.has("pitch") ? req.get("pitch").getAsFloat() : player.getPitch());
-                reply.accept(result(true, "Teletrasportato", tower));
+                reply.accept(result(true, t("Teleported", "Teletrasportato"), tower));
                 return;
             }
             case "setTower" -> {
@@ -199,13 +204,13 @@ public final class TowerServer {
                 if (!next.scanned) scan(world, next);
                 towers.put(key(world), next);
                 save();
-                reply.accept(result(true, "Torre aggiornata", next));
+                reply.accept(result(true, t("Tower updated", "Torre aggiornata"), next));
                 return;
             }
             default -> { }
         }
-        if (tower == null) throw new IllegalArgumentException("Nessuna torre: mettiti al centro e premi Rileva torre");
-        String message = "Salvato";
+        if (tower == null) throw new IllegalArgumentException(t("No tower: stand in the center and press Detect tower", "Nessuna torre: mettiti al centro e premi Rileva torre"));
+        String message = t("Saved", "Salvato");
         switch (op) {
             case "setSegment" -> {
                 JsonObject patch = req.getAsJsonObject("segment");
@@ -217,7 +222,7 @@ public final class TowerServer {
                 next.upgrade();
                 validate(world, next);
                 if (fresh) {
-                    if (tower.segments.size() >= MAX_ITEMS) throw new IllegalArgumentException("Troppi segmenti");
+                    if (tower.segments.size() >= MAX_ITEMS) throw new IllegalArgumentException(t("Too many segments", "Troppi segmenti"));
                     tower.segments.add(next);
                 } else {
                     tower.segments.set(tower.segments.indexOf(old), next);
@@ -225,11 +230,11 @@ public final class TowerServer {
                 tower.segments.sort(Comparator.comparingInt((Tower.Segment s) -> -s.y1));
                 req.addProperty("id", next.id);
             }
-            case "removeSegment" -> { tower.segments.remove(tower.segment(str(req, "id"))); message = "Segmento eliminato"; }
+            case "removeSegment" -> { tower.segments.remove(tower.segment(str(req, "id"))); message = t("Segment removed", "Segmento eliminato"); }
             case "apply" -> {
                 List<Tower.Segment> targets = str(req, "id").equals("all") ? List.copyOf(tower.segments) : List.of(tower.segment(str(req, "id")));
                 String surface = req.has("surface") ? str(req, "surface") : "";
-                check(Set.of("", "all", "wall", "floor").contains(surface), "surface deve essere all, wall o floor");
+                check(Set.of("", "all", "wall", "floor").contains(surface), t("surface must be all, wall or floor", "surface deve essere all, wall o floor"));
                 apply(world, tower, targets, surface, req.has("shell") && req.get("shell").getAsBoolean(), reply);
                 return;
             }
@@ -247,7 +252,7 @@ public final class TowerServer {
                 if (old.placed) next.y = old.y;
                 validate(world, next);
                 if (fresh) {
-                    if (tower.modules.size() >= MAX_ITEMS) throw new IllegalArgumentException("Troppi moduli");
+                    if (tower.modules.size() >= MAX_ITEMS) throw new IllegalArgumentException(t("Too many modules", "Troppi moduli"));
                     tower.modules.add(next);
                 } else {
                     tower.modules.set(tower.modules.indexOf(old), next);
@@ -258,15 +263,15 @@ public final class TowerServer {
             case "moveModule" -> { move(world, tower, tower.module(str(req, "id")), num(req, "y"), reply); return; }
             case "resetModules" -> { resetModules(world, tower, reply); return; }
             case "detectContour" -> {
-                check(new TowerScan(world, tower).contour(), "Nessun altro contorno trovato nello spawn");
-                message = "Contorno riconosciuto";
+                check(new TowerScan(world, tower).contour(), t("No other contour found in the spawn", "Nessun altro contorno trovato nello spawn"));
+                message = t("Contour detected", "Contorno riconosciuto");
             }
             case "addContour" -> { addContour(world, tower, req, reply); return; }
             case "setTrims" -> { setTrims(world, tower, req, reply); return; }
             case "removeTrim" -> { removeTrim(world, tower, tower.trim(str(req, "id")), reply); return; }
             case "captureModule" -> {
                 Tower.Module m = capture(world, tower, tower.module(str(req, "id")));
-                message = "Agganciati: " + m.placedBlocks;
+                message = t("Attached: ", "Agganciati: ") + m.placedBlocks;
             }
             case "removeModule" -> {
                 Tower.Module m = tower.module(str(req, "id"));
@@ -274,7 +279,7 @@ public final class TowerServer {
                     List<Tower.Trim> trims = trimsIn(world, tower, m);
                     Predicate<BlockPos> mine = owner(world, tower, m);
                     EditJob job = new EditJob(world, slab(tower, m.y, m.placedHeight, m.placedRadius), restore(world, List.of(m), trims),
-                            pos -> mine.test(pos) ? Blocks.AIR.getDefaultState() : null, finish(tower, reply, "Modulo rimosso"));
+                            pos -> mine.test(pos) ? Blocks.AIR.getDefaultState() : null, finish(tower, reply, t("Module removed", "Modulo rimosso")));
                     tower.modules.remove(m);
                     tower.trims.removeAll(trims);
                     save();
@@ -282,9 +287,9 @@ public final class TowerServer {
                     return;
                 }
                 tower.modules.remove(m);
-                message = "Modulo tolto dalla lista";
+                message = t("Module removed from the list", "Modulo tolto dalla lista");
             }
-            default -> throw new IllegalArgumentException("Operazione sconosciuta: " + op);
+            default -> throw new IllegalArgumentException(t("Unknown operation: ", "Operazione sconosciuta: ") + op);
         }
         save();
         JsonObject out = result(true, message, tower);
@@ -294,7 +299,7 @@ public final class TowerServer {
 
     /** Copia di base con sopra i campi presenti in patch. */
     private static <T> T merge(T base, JsonObject patch, Class<T> type) {
-        if (patch == null) throw new IllegalArgumentException("Dati mancanti");
+        if (patch == null) throw new IllegalArgumentException(t("Missing data", "Dati mancanti"));
         JsonObject o = Presets.GSON.toJsonTree(base).getAsJsonObject();
         for (Map.Entry<String, JsonElement> e : patch.entrySet()) o.add(e.getKey(), e.getValue());
         return Presets.GSON.fromJson(o, type);
@@ -309,17 +314,17 @@ public final class TowerServer {
     private static void check(boolean ok, String message) { if (!ok) throw new IllegalArgumentException(message); }
 
     private static void checkRange(ServerWorld w, int y0, int y1) {
-        check(y0 <= y1, "La Y minima supera la massima");
-        check(y0 >= w.getBottomY() && y1 < w.getTopY(), "Y fuori dal mondo (" + w.getBottomY() + ".." + (w.getTopY() - 1) + ")");
+        check(y0 <= y1, t("Min Y is above max Y", "La Y minima supera la massima"));
+        check(y0 >= w.getBottomY() && y1 < w.getTopY(), t("Y outside the world (", "Y fuori dal mondo (") + w.getBottomY() + ".." + (w.getTopY() - 1) + ")");
     }
 
-    private static void checkRadius(int r) { check(r >= 1 && r <= MAX_RADIUS, "Raggio tra 1 e " + MAX_RADIUS); }
+    private static void checkRadius(int r) { check(r >= 1 && r <= MAX_RADIUS, t("Radius must be 1 to ", "Raggio tra 1 e ") + MAX_RADIUS); }
 
-    private static void checkName(String s) { check(s != null && s.length() <= 40, "Nome mancante o troppo lungo"); }
+    private static void checkName(String s) { check(s != null && s.length() <= 40, t("Name missing or too long", "Nome mancante o troppo lungo")); }
 
     private static void validate(ServerWorld w, Tower t) {
-        check(t.segments != null && t.modules != null && t.trims != null && t.segments.size() <= MAX_ITEMS && t.modules.size() <= MAX_ITEMS, "Torre non valida");
-        check(Math.abs(t.cx) < 29_000_000 && Math.abs(t.cz) < 29_000_000, "Centro fuori dal mondo");
+        check(t.segments != null && t.modules != null && t.trims != null && t.segments.size() <= MAX_ITEMS && t.modules.size() <= MAX_ITEMS, t("Invalid tower", "Torre non valida"));
+        check(Math.abs(t.cx) < 29_000_000 && Math.abs(t.cz) < 29_000_000, t("Center outside the world", "Centro fuori dal mondo"));
         checkRange(w, t.yMin, t.yMax);
         checkRadius(t.radius);
         t.segments.forEach(s -> validate(w, s));
@@ -330,10 +335,10 @@ public final class TowerServer {
         checkName(s.name);
         checkRange(w, s.y0, s.y1);
         checkRadius(s.radius);
-        check(s.surface != null && Set.of("all", "wall", "floor").contains(s.surface), "surface deve essere all, wall o floor");
-        check(s.scale >= 0.1 && s.scale <= 10, "Scala tra 0.1 e 10");
-        check(Double.isFinite(s.rotation), "Rotazione non valida");
-        check(s.soft >= 0 && s.soft <= 8, "Sfumatura tra 0 e 8");
+        check(s.surface != null && Set.of("all", "wall", "floor").contains(s.surface), t("surface must be all, wall or floor", "surface deve essere all, wall o floor"));
+        check(s.scale >= 0.1 && s.scale <= 10, t("Scale must be 0.1 to 10", "Scala tra 0.1 e 10"));
+        check(Double.isFinite(s.rotation), t("Invalid rotation", "Rotazione non valida"));
+        check(s.soft >= 0 && s.soft <= 8, t("Edge blur must be 0 to 8", "Sfumatura tra 0 e 8"));
         if (s.mask != null && !s.mask.isBlank()) BlockMix.parse(s.mask);
         new CompiledPattern(s.pattern);
         new CompiledPattern(s.floorPattern);
@@ -341,7 +346,7 @@ public final class TowerServer {
 
     private static void validate(ServerWorld w, Tower.Module m) {
         checkName(m.name);
-        check(m.height >= 1 && m.height <= 32, "Altezza modulo tra 1 e 32");
+        check(m.height >= 1 && m.height <= 32, t("Module height must be 1 to 32", "Altezza modulo tra 1 e 32"));
         checkRange(w, m.y, m.y + m.height - 1);
         checkRadius(m.radius);
         new CompiledPattern(shape(m));
@@ -400,7 +405,7 @@ public final class TowerServer {
                 t.yMax = Math.max(t.yMax, yy);
             }
         }
-        check(radius > 0, "Nessun muro attorno a te. Mettiti dentro la torre, oppure scrivi centro e raggio in Impostazioni");
+        check(radius > 0, t("No wall around you. Stand inside the tower, or type center and radius in Settings", "Nessun muro attorno a te. Mettiti dentro la torre, oppure scrivi centro e raggio in Impostazioni"));
         if (t.yMin > w.getBottomY() && wall(w, BlockPos.ofFloored(cx, t.yMin - 1, cz))) t.yMin--;
         t.radius = Math.min(MAX_RADIUS, radius + 2);
         template(w, t);
@@ -409,7 +414,7 @@ public final class TowerServer {
 
     /** Segmenti di partenza dello schizzo: spawn, tre layer, end rod, vetri, finale. */
     private static void template(ServerWorld w, Tower t) {
-        String[] names = {"Spawn", "Layer 1", "Layer 2", "Layer 3", "End rod", "Vetri", "Finale"};
+        String[] names = {"Spawn", "Layer 1", "Layer 2", "Layer 3", "End rod", t("Glass", "Vetri"), t("Final", "Finale")};
         String[] patterns = {"raggi_magma", "onde_ciliegia", "rombi_rame", "fiamme_magma", "viola_oro", "abisso_pareti", "aurora"};
         double[] ends = {0.14, 0.20, 0.26, 0.32, 0.40, 0.65, 1};
         int height = t.yMax - t.yMin + 1, top = t.yMax;
@@ -482,17 +487,17 @@ public final class TowerServer {
         try {
             Files.writeString(defaultsFile(world), Presets.GSON.toJson(d));
         } catch (IOException e) {
-            TowerPaletteMod.LOGGER.error("Moduli di partenza non salvati", e);
+            TowerPaletteMod.LOGGER.error("Starting modules not saved", e);
         }
     }
 
     private static void resetModules(ServerWorld world, Tower tower, Consumer<JsonObject> reply) {
-        check(Files.exists(defaultsFile(world)), "Nessun default salvato: premi Rileva torre");
+        check(Files.exists(defaultsFile(world)), t("No saved default: press Detect tower", "Nessun default salvato: premi Rileva torre"));
         Defaults d;
         try {
             d = Presets.GSON.fromJson(Files.readString(defaultsFile(world)), Defaults.class);
         } catch (IOException | JsonParseException e) {
-            throw new IllegalStateException("Default illeggibile: " + e.getMessage());
+            throw new IllegalStateException(t("Unreadable default: ", "Default illeggibile: ") + e.getMessage());
         }
         Map<BlockPos, BlockState> changes = new LinkedHashMap<>();
         for (Tower.Module m : tower.modules) forOwned(world, tower, m, p -> changes.put(p.toImmutable(), Blocks.AIR.getDefaultState()));
@@ -514,7 +519,7 @@ public final class TowerServer {
             tower.modules = new ArrayList<>(d.modules);
             tower.trims.removeIf(x -> !x.isContour());
             tower.trims.addAll(d.trims);
-            finish(tower, reply, "Moduli riportati al default").accept(undo, changed);
+            finish(tower, reply, t("Modules reset to default", "Moduli riportati al default")).accept(undo, changed);
         }));
     }
 
@@ -550,7 +555,7 @@ public final class TowerServer {
     private static void spawnTower(ServerPlayerEntity player, Presets.TowerPreset preset, Consumer<JsonObject> reply) {
         ServerWorld world = player.getServerWorld();
         Schematic s = Schematic.load(preset.file());
-        check(s.height() <= world.getHeight(), "La torre e' alta " + s.height() + " blocchi: questo mondo ne ha " + world.getHeight());
+        check(s.height() <= world.getHeight(), t("The tower is ", "La torre e' alta ") + s.height() + t(" blocks tall: this world has ", " blocchi: questo mondo ne ha ") + world.getHeight());
         int cx = player.getBlockX(), cz = player.getBlockZ();
         int ox = cx - (int) preset.cx(), oz = cz - (int) preset.cz();
         // Il primo livello della schematic prende il posto del terreno.
@@ -586,7 +591,7 @@ public final class TowerServer {
             if (!player.isDisconnected() && player.getServerWorld() == world) {
                 player.teleport(world, ox + at[0] + 0.5, oy + at[1], oz + at[2] + 0.5, 90, 20);
             }
-            finish(t, reply, preset.name() + " piazzata").accept(undo, changed);
+            finish(t, reply, preset.name() + t(" placed", " piazzata")).accept(undo, changed);
         }));
     }
 
@@ -614,17 +619,17 @@ public final class TowerServer {
         int y = num(req, "y"), radius = num(req, "radius");
         String blocks = req.has("blocks") ? str(req, "blocks") : "quartz_block";
         Tower.Segment top = tower.top();
-        check(top != null, "Serve il segmento dello spawn");
-        check(y >= top.y0 && y <= top.y1, "Il contorno va nello spawn: Y tra " + top.y0 + " e " + top.y1);
+        check(top != null, t("The spawn segment is needed", "Serve il segmento dello spawn"));
+        check(y >= top.y0 && y <= top.y1, t("The contour goes in the spawn: Y between ", "Il contorno va nello spawn: Y tra ") + top.y0 + t(" and ", " e ") + top.y1);
         checkRadius(radius);
-        check(tower.trims.size() < MAX_ITEMS, "Troppi bordi");
+        check(tower.trims.size() < MAX_ITEMS, t("Too many trims", "Troppi bordi"));
         BlockMix.parse(blocks);
         Tower.Trim t = new TowerScan(world, tower).newContour(y, radius, blocks);
         tower.trims.add(t);
         buildTrims(world, tower, List.of(t), () -> {
             Tower now = towers.get(key(world));
             if (now != null) now.trims.removeIf(x -> x.id.equals(t.id));
-        }, "Contorno creato", reply);
+        }, t("Contour created", "Contorno creato"), reply);
     }
 
     /** Cambia blocco a un bordo (id) o a tutti gli anelli di un segmento (segment) e li ricostruisce. */
@@ -632,10 +637,10 @@ public final class TowerServer {
         String blocks = str(req, "blocks");
         BlockMix.parse(blocks);
         List<Tower.Trim> targets = req.has("segment") ? tower.trims(tower.segment(str(req, "segment")), false) : List.of(tower.trim(str(req, "id")));
-        check(!targets.isEmpty(), "Nessun anello in questo segmento");
+        check(!targets.isEmpty(), t("No rings in this segment", "Nessun anello in questo segmento"));
         Runnable restore = restore(world, List.of(), targets);
         targets.forEach(t -> t.blocks = blocks);
-        buildTrims(world, tower, targets, restore, targets.get(0).isContour() ? "Contorno aggiornato" : "Anelli aggiornati", reply);
+        buildTrims(world, tower, targets, restore, targets.get(0).isContour() ? t("Contour updated", "Contorno aggiornato") : t("Rings updated", "Anelli aggiornati"), reply);
     }
 
     /** Toglie la protezione. I blocchi che il contorno aveva messo nel vuoto spariscono, gli altri tornano dipingibili. */
@@ -644,7 +649,7 @@ public final class TowerServer {
         for (int i : t.added) added.add(new BlockPos(t.x(i), t.y, t.z(i)));
         Runnable restore = restore(world, List.of(), List.of(t));
         tower.trims.remove(t);
-        run(new EditJob(world, cells(added), restore, p -> Blocks.AIR.getDefaultState(), finish(tower, reply, "Contorno tolto")));
+        run(new EditJob(world, cells(added), restore, p -> Blocks.AIR.getDefaultState(), finish(tower, reply, t("Contour removed", "Contorno tolto"))));
     }
 
     /** Bordi fatti di blocchi del modulo: si spostano e si cancellano con lui. */
@@ -680,14 +685,14 @@ public final class TowerServer {
         for (Tower.Module o : t.modules) {
             if (o.id.equals(m.id) || !o.placed || !o.whole && !m.whole) continue;
             check(y + height <= o.y || y >= o.y + o.placedHeight,
-                    "Spazio occupato dal modulo \"" + o.name + "\" (Y " + o.y + ".." + (o.y + o.placedHeight - 1) + ")");
+                    t("Space taken by module \"", "Spazio occupato dal modulo \"") + o.name + "\" (Y " + o.y + ".." + (o.y + o.placedHeight - 1) + ")");
         }
     }
 
     private static Tower.Segment newSegment(Tower t) {
         Tower.Segment s = new Tower.Segment();
         s.id = newId();
-        s.name = "Segmento " + (t.segments.size() + 1);
+        s.name = t("Segment ", "Segmento ") + (t.segments.size() + 1);
         int mid = (t.yMin + t.yMax) / 2;
         s.y0 = Math.max(t.yMin, mid - 5);
         s.y1 = Math.min(t.yMax, mid + 5);
@@ -700,7 +705,7 @@ public final class TowerServer {
     private static Tower.Module newModule(ServerWorld w, Tower t) {
         Tower.Module m = new Tower.Module();
         m.id = newId();
-        m.name = "Modulo " + (t.modules.size() + 1);
+        m.name = t("Module ", "Modulo ") + (t.modules.size() + 1);
         m.y = (t.yMin + t.yMax) / 2;
         int r = innerRadius(w, t.cx, t.cz, m.y, t.radius);
         m.radius = Math.max(1, r > 0 ? r - 1 : t.radius - 3);
@@ -712,10 +717,11 @@ public final class TowerServer {
     private static void run(EditJob job) { JOBS.add(job); }
 
     private static java.util.function.BiConsumer<EditJob.Undo, Integer> finish(Tower tower, Consumer<JsonObject> reply, String label) {
+        String blocks = t(" blocks", " blocchi"); // la lingua e' quella di chi ha chiesto, non di chi scrive nel frattempo
         return (undo, changed) -> {
             pushUndo(undo);
             save();
-            JsonObject out = result(true, label + ": " + changed + " blocchi", tower);
+            JsonObject out = result(true, label + ": " + changed + blocks, tower);
             out.addProperty("changed", changed);
             reply.accept(out);
         };
@@ -735,15 +741,15 @@ public final class TowerServer {
     }
 
     private static void undo(ServerWorld world, Consumer<JsonObject> reply) {
-        check(JOBS.isEmpty(), BUSY);
-        check(!UNDO.isEmpty(), "Niente da annullare");
+        check(JOBS.isEmpty(), busy());
+        check(!UNDO.isEmpty(), t("Nothing to undo", "Niente da annullare"));
         EditJob.Undo last = UNDO.pop();
         run(EditJob.revert(last, (ignored, changed) -> {
             if (last.restore() != null) {
                 last.restore().run();
                 save();
             }
-            reply.accept(result(true, "Annullato: " + changed + " blocchi", towers.get(key(world))));
+            reply.accept(result(true, t("Undone: ", "Annullato: ") + changed + t(" blocks", " blocchi"), towers.get(key(world))));
         }));
     }
 
@@ -771,7 +777,7 @@ public final class TowerServer {
     }
 
     private static void apply(ServerWorld world, Tower tower, List<Tower.Segment> targets, String only, boolean shell, Consumer<JsonObject> reply) {
-        check(!targets.isEmpty(), "Nessun segmento da applicare");
+        check(!targets.isEmpty(), t("No segment to apply", "Nessun segmento da applicare"));
         int[] total = {0}, left = {targets.size()};
         EditJob.Undo group = new EditJob.Undo(world, null);
         for (Tower.Segment s : targets) {
@@ -781,7 +787,7 @@ public final class TowerServer {
             for (Tower.Trim t : tower.trims) {
                 if (t.y >= s.y0 && t.y <= s.y1) trimStates(world, tower, t).forEach((p, state) -> trims.put(p.asLong(), state));
             }
-            check(!shell || !s.pattern.base.isBlank(), "Per costruire il guscio il pattern deve avere un blocco di base");
+            check(!shell || !s.pattern.base.isBlank(), t("To build a shell the pattern needs a base block", "Per costruire il guscio il pattern deve avere un blocco di base"));
             Frame frame = s.frame(tower);
             Set<Block> mask = blockSet(s.mask), applied = blockSet(s.applied);
             List<Tower.Segment> above = tower.above(s).stream().map(o -> merge(o, new JsonObject(), Tower.Segment.class)).toList();
@@ -807,7 +813,7 @@ public final class TowerServer {
                 if (--left[0] == 0) {
                     pushUndo(undo);
                     save();
-                    JsonObject out = result(true, (shell ? "Guscio costruito: " : "Applicato: ") + total[0] + " blocchi", tower);
+                    JsonObject out = result(true, (shell ? t("Shell built: ", "Guscio costruito: ") : t("Applied: ", "Applicato: ")) + total[0] + t(" blocks", " blocchi"), tower);
                     out.addProperty("changed", total[0]);
                     reply.accept(out);
                 }
@@ -823,7 +829,7 @@ public final class TowerServer {
     }
 
     private static void place(ServerWorld world, Tower tower, Tower.Module m, Consumer<JsonObject> reply) {
-        check(JOBS.isEmpty(), BUSY);
+        check(JOBS.isEmpty(), busy());
         checkFree(tower, m, m.y, m.height);
         Tower.Module before = copy(m);
         before.radius = Math.min(m.radius, new TowerScan(world, tower).moduleLimit(m.y));
@@ -845,7 +851,7 @@ public final class TowerServer {
             m.placedBlocks = names(pattern.blocks());
             m.placedHeight = before.height;
             m.radius = m.placedRadius = before.radius;
-            finish(tower, reply, "Modulo posizionato").accept(undo, changed);
+            finish(tower, reply, t("Module placed", "Modulo posizionato")).accept(undo, changed);
         }));
     }
 
@@ -857,7 +863,7 @@ public final class TowerServer {
             BlockState s = world.getBlockState(pos);
             if (!s.isAir() && !s.hasBlockEntity() && !NEVER_TOUCH.contains(s.getBlock()) && distance(tower, pos) < radius + 0.5) found.merge(s.getBlock(), 1, Integer::sum);
         }
-        check(!found.isEmpty(), "Nessun blocco a questa altezza entro il raggio del modulo");
+        check(!found.isEmpty(), t("No blocks at this height within the module radius", "Nessun blocco a questa altezza entro il raggio del modulo"));
         checkFree(tower, m, m.y, m.height);
         m.placed = m.whole = true;
         m.placedBlocks = TowerScan.names(found);
@@ -868,12 +874,12 @@ public final class TowerServer {
     }
 
     private static void move(ServerWorld world, Tower tower, Tower.Module m, int y, Consumer<JsonObject> reply) {
-        check(JOBS.isEmpty(), BUSY);
+        check(JOBS.isEmpty(), busy());
         checkRange(world, y, y + (m.placed ? m.placedHeight : m.height) - 1);
         if (!m.placed || y == m.y) {
             m.y = y;
             save();
-            reply.accept(result(true, "Modulo a Y " + y, tower));
+            reply.accept(result(true, t("Module at Y ", "Modulo a Y ") + y, tower));
             return;
         }
         checkFree(tower, m, y, m.placedHeight);
@@ -888,12 +894,12 @@ public final class TowerServer {
             if (!source.containsKey(to) && !world.getBlockState(to).isAir()) blocked++;
             changes.put(to, e.getValue());
         }
-        check(blocked == 0, "Spazio occupato a Y " + y + " (" + blocked + " blocchi): scegli un'altra altezza");
+        check(blocked == 0, t("Space taken at Y ", "Spazio occupato a Y ") + y + " (" + blocked + t(" blocks): choose another height", " blocchi): scegli un'altra altezza"));
         int from = m.y;
         run(new EditJob(world, cells(changes.keySet()), restore(world, List.of(m), trims), changes::get, (undo, changed) -> {
             m.y = y;
             trims.forEach(t -> t.y += y - from);
-            finish(tower, reply, "Modulo spostato a Y " + y).accept(undo, changed);
+            finish(tower, reply, t("Module moved to Y ", "Modulo spostato a Y ") + y).accept(undo, changed);
         }));
     }
 
@@ -903,28 +909,28 @@ public final class TowerServer {
         int y0 = Math.min(num(req, "y1"), num(req, "y2")), y1 = Math.max(num(req, "y1"), num(req, "y2"));
         int z0 = Math.min(num(req, "z1"), num(req, "z2")), z1 = Math.max(num(req, "z1"), num(req, "z2"));
         checkRange(world, y0, y1);
-        check(Math.abs((long) x0) < 29_000_000 && Math.abs((long) x1) < 29_000_000 && Math.abs((long) z0) < 29_000_000 && Math.abs((long) z1) < 29_000_000, "Regione fuori dal mondo");
-        check((x1 - x0 + 1L) * (y1 - y0 + 1L) * (z1 - z0 + 1L) <= MAX_FILL, "Regione troppo grande (max " + MAX_FILL + " blocchi)");
+        check(Math.abs((long) x0) < 29_000_000 && Math.abs((long) x1) < 29_000_000 && Math.abs((long) z0) < 29_000_000 && Math.abs((long) z1) < 29_000_000, t("Region outside the world", "Regione fuori dal mondo"));
+        check((x1 - x0 + 1L) * (y1 - y0 + 1L) * (z1 - z0 + 1L) <= MAX_FILL, t("Region too large (max ", "Regione troppo grande (max ") + MAX_FILL + t(" blocks)", " blocchi)"));
         PatternDef def = new PatternDef();
         def.coords = req.has("coords") ? str(req, "coords") : "center";
         def.rules.add(new PatternDef.Rule(req.has("formula") ? str(req, "formula") : "1", str(req, "blocks")));
         CompiledPattern pattern = new CompiledPattern(def);
         String mode = req.has("mode") ? str(req, "mode") : "air";
-        check(Set.of("air", "solid", "all").contains(mode), "mode deve essere air, solid o all");
+        check(Set.of("air", "solid", "all").contains(mode), t("mode must be air, solid or all", "mode deve essere air, solid o all"));
         Frame frame = new Frame((x0 + x1) / 2.0, (z0 + z1) / 2.0, y0, y1, Math.max(0.5, Math.max(x1 - x0, z1 - z0) / 2.0), 1, 0, 0, 0);
         run(new EditJob(world, EditJob.box(x0, y0, z0, x1, y1, z1), null, pos -> {
             BlockState old = world.getBlockState(pos);
             if (old.hasBlockEntity() || NEVER_TOUCH.contains(old.getBlock())) return null;
             if (!mode.equals("all") && old.isAir() != mode.equals("air")) return null;
             return pattern.sample(frame, pos.getX(), pos.getY(), pos.getZ(), true);
-        }, finish(tower, reply, "Riempimento")));
+        }, finish(tower, reply, t("Fill", "Riempimento"))));
     }
 
     /** Sezione testuale del mondo: un carattere per blocco, con legenda. */
     private static JsonObject slice(ServerWorld world, Tower tower, JsonObject req) {
         String axis = str(req, "axis");
-        check(Set.of("x", "y", "z").contains(axis), "axis deve essere x, y o z");
-        check(tower != null || (req.has("a1") && req.has("b1")), "Senza una torre servono at, a0, a1, b0, b1");
+        check(Set.of("x", "y", "z").contains(axis), t("axis must be x, y or z", "axis deve essere x, y o z"));
+        check(tower != null || (req.has("a1") && req.has("b1")), t("Without a tower at, a0, a1, b0, b1 are needed", "Senza una torre servono at, a0, a1, b0, b1"));
         boolean flat = axis.equals("y");
         int at = req.has("at") ? num(req, "at") : (int) (axis.equals("x") ? tower.cx : axis.equals("z") ? tower.cz : (tower.yMin + tower.yMax) / 2);
         int r = tower == null ? 0 : tower.radius + 1;
@@ -932,7 +938,7 @@ public final class TowerServer {
         int a0 = req.has("a0") ? num(req, "a0") : (int) ca - r, a1 = req.has("a1") ? num(req, "a1") : (int) ca + r;
         int b0 = req.has("b0") ? num(req, "b0") : flat ? (int) tower.cz - r : tower.yMin;
         int b1 = req.has("b1") ? num(req, "b1") : flat ? (int) tower.cz + r : tower.yMax;
-        check(a0 <= a1 && b0 <= b1 && (long) a1 - a0 < 400 && (long) b1 - b0 < 400, "Sezione vuota o piu' grande di 400x400");
+        check(a0 <= a1 && b0 <= b1 && (long) a1 - a0 < 400 && (long) b1 - b0 < 400, t("Slice empty or larger than 400x400", "Sezione vuota o piu' grande di 400x400"));
         int step = req.has("step") ? Math.max(1, num(req, "step")) : Math.max(1, (Math.max(a1 - a0, b1 - b0) + 1) / 100 + 1);
         String symbols = "#OXABCDEFGHIJKLMNPQRSTUVWYZabcdefghijklmnopqrstuvwxyz0123456789@%&*+=~";
         Map<Block, Character> legend = new LinkedHashMap<>();
@@ -956,8 +962,8 @@ public final class TowerServer {
         List<String> keys = new ArrayList<>();
         legend.forEach((b, c) -> keys.add(c + "=" + Registries.BLOCK.getId(b).getPath()));
         JsonObject out = result(true, "", null);
-        out.addProperty("text", "Sezione " + axis + "=" + at + ", passo " + step + " blocchi, colonne " + (axis.equals("x") ? "z " : "x ") + a0 + ".." + a1
-                + ", righe " + (flat ? "z" : "y") + "\n" + text + "Legenda: .=aria " + String.join(" ", keys));
+        out.addProperty("text", t("Slice ", "Sezione ") + axis + "=" + at + t(", step ", ", passo ") + step + t(" blocks, columns ", " blocchi, colonne ") + (axis.equals("x") ? "z " : "x ") + a0 + ".." + a1
+                + t(", rows ", ", righe ") + (flat ? "z" : "y") + "\n" + text + t("Legend: .=air ", "Legenda: .=aria ") + String.join(" ", keys));
         return out;
     }
 }

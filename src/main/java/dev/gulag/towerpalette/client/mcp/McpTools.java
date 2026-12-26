@@ -17,27 +17,33 @@ import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.util.ScreenshotRecorder;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
+import static dev.gulag.towerpalette.core.Lang.t;
+
 /** Strumenti offerti all'IA. Passano dallo stesso canale e dagli stessi controlli della GUI. */
 final class McpTools {
+    /** Alcuni client tagliano le istruzioni a 2048 caratteri: qui l'essenziale, il resto in get_guide. */
     static final String INSTRUCTIONS = """
-            You control TowerPalette, a Minecraft editor for a hollow cylindrical dropper tower the player falls through.
-            The tower has SEGMENTS (vertical bands painted with a formula pattern) with separate wall and floor patterns, MODULES (movable obstacles: lava, slime, end rods, glass)
-            and TRIMS (fixed block borders the patterns never repaint: rings around holes, and the contour of the top segment, Spawn).
-            Start with get_state. Look at the build with view_slice and screenshot before and after changes. Every world change can be undone with undo.
-            A pattern is {name, kind: wall|floor, coords: center|raw|normal, base, rules:[{when, blocks}]}; max 6 rules, the LAST true rule wins.
-            coords: raw = world coordinates (WorldEdit //g -r), center = from the tower axis and segment middle (-c), normal = -1..1.
-            Variables: x y z, r (distance from axis), a (angle, radians), h (0 bottom..1 top of segment), u v (unrolled surface in blocks; use periods 2,4,8,16 so walls close without a seam).
-            Functions: sin cos tan asin acos atan atan2 sqrt abs floor ceil round exp ln min max pow mod(a,b) clamp(x,lo,hi) noise(x,y,z) random(). Operators: + - * / % ^ < > <= >= == != && || ! ?:
-            Blocks use WorldEdit syntax: "70%blackstone,30%end_rod[facing=up]".
-            Painting only replaces opaque full cubes, so glass, lava, slime and end rods are preserved. Answer in the player's language, briefly.""";
+            TowerPalette is a Minecraft mod by Gulag to build and repaint DROPPER TOWERS: round hollow towers a player falls through, dodging obstacles. These tools act live on the world the player has open.
+            You can: spawn a ready-made tower or detect an existing one; paint walls and floors with formula patterns; invent patterns from a description; add, move and remove obstacles; restyle hole rings and the spawn contour; fill areas; look around; undo.
+            START: call get_guide once (what the mod is, menu, pattern recipes, the one-line /tower pattern command, troubleshooting), then get_state.
+            Tower parts: SEGMENTS (height bands, separate wall and floor pattern), MODULES (movable obstacles: lava, slime, end rods, glass), TRIMS (borders that painting never touches: rings around holes, contour of the top segment, Spawn).
+            Pattern: {name, kind: wall|floor, coords: center|raw|normal, base, rules:[{when, blocks}]}, max 6 rules, the LAST true rule wins.
+            Variables: x y z, r (distance from axis), a (angle, radians), h (0 bottom..1 top), u v (unrolled wall, use periods 2,4,8,16). Blocks: "70%stone,30%andesite".
+            set_segment only edits the project: call apply to change blocks. set_module needs place_module. Painting replaces only opaque full cubes.
+            Check with view_slice or screenshot before and after. undo reverts the last world change. Ask before replacing a tower, clearing modules or fill mode=all.
+            To give the player a pattern to share or paste, write a /tower pattern command as in get_guide.
+            Answer in the player's language, briefly.""";
 
     private static final int TIMEOUT_SECONDS = 180;
     private static final String PATTERN_SCHEMA = """
@@ -46,6 +52,7 @@ final class McpTools {
     private static final JsonArray TOOLS = new JsonArray();
 
     static {
+        tool("get_guide", "The complete TowerPalette guide: what the mod is and can do, every menu, how to write patterns and /tower pattern commands, examples, common problems, limits. Read it once before helping.", "{}");
         tool("get_state", "Tower, segments, modules, player position and dimension.", "{}");
         tool("detect_tower", "Find center, radius and height of the tower around the player, create starter segments, and recognize existing obstacles as modules and rings/contour as trims. The player must stand inside it. replace=true discards the current segments and modules definitions.",
                 "{\"replace\":{\"type\":\"boolean\"}}");
@@ -115,13 +122,13 @@ final class McpTools {
             return client.submit(() -> run(client, name, args)).thenCompose(f -> f).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
         } catch (ExecutionException e) {
             Throwable cause = e.getCause();
-            if (!(cause instanceof IllegalArgumentException || cause instanceof IllegalStateException)) TowerPaletteMod.LOGGER.error("Strumento {} fallito", name, cause);
+            if (!(cause instanceof IllegalArgumentException || cause instanceof IllegalStateException)) TowerPaletteMod.LOGGER.error("Tool {} failed", name, cause);
             return text(String.valueOf(cause.getMessage()), true);
         } catch (TimeoutException e) {
-            return text("Nessuna risposta entro " + TIMEOUT_SECONDS + " secondi: la modifica puo' essere ancora in corso, controlla con view_slice", true);
+            return text(t("No answer within ", "Nessuna risposta entro ") + TIMEOUT_SECONDS + t(" seconds: the edit may still be running, check with view_slice", " secondi: la modifica puo' essere ancora in corso, controlla con view_slice"), true);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return text("Interrotto", true);
+            return text(t("Interrupted", "Interrotto"), true);
         }
     }
 
@@ -161,7 +168,7 @@ final class McpTools {
     }
 
     private static String string(JsonObject o, String k) {
-        if (!o.has(k)) throw new IllegalArgumentException("Manca " + k);
+        if (!o.has(k)) throw new IllegalArgumentException(t("Missing ", "Manca ") + k);
         return o.get(k).getAsString();
     }
 
@@ -169,17 +176,18 @@ final class McpTools {
 
     private static CompletableFuture<JsonObject> run(MinecraftClient client, String name, JsonObject args) {
         return switch (name) {
+            case "get_guide" -> done(guide());
             case "get_state" -> TowerClient.request(TowerClient.op("get")).thenApply(r -> state(client, r));
             case "detect_tower" -> server("detect", args);
             case "set_tower" -> wrapped("setTower", "tower", args);
             case "list_patterns" -> done(patterns(args));
             case "save_pattern" -> {
                 PatternDef saved = PatternLibrary.save(pattern(args.get("pattern")));
-                yield done("Preset salvato, id " + saved.id);
+                yield done(t("Preset saved, id ", "Preset salvato, id ") + saved.id);
             }
             case "delete_pattern" -> {
                 PatternLibrary.delete(string(args, "id"));
-                yield done("Preset eliminato");
+                yield done(t("Preset deleted", "Preset eliminato"));
             }
             case "set_segment" -> TowerClient.request(TowerClient.op("get")).thenCompose(r -> segment(args));
             case "remove_segment" -> server("removeSegment", args);
@@ -201,19 +209,27 @@ final class McpTools {
             case "undo" -> server("undo", args);
             case "screenshot" -> screenshot(client, flag(args, "show_menu"), args.has("delay_ms") ? args.get("delay_ms").getAsInt() : 300);
             case "open_menu" -> {
-                if (client.world == null) throw new IllegalStateException("Il giocatore non e' in un mondo");
+                if (client.world == null) throw new IllegalStateException(t("The player is not in a world", "Il giocatore non e' in un mondo"));
                 TowerScreen.select(args.has("id") ? args.get("id").getAsString() : "");
                 client.setScreen(new TowerScreen());
-                yield done("Menu aperto");
+                yield done(t("Menu opened", "Menu aperto"));
             }
-            default -> throw new IllegalArgumentException("Strumento sconosciuto: " + name);
+            default -> throw new IllegalArgumentException(t("Unknown tool: ", "Strumento sconosciuto: ") + name);
         };
+    }
+
+    private static String guide() {
+        try (InputStream in = McpTools.class.getResourceAsStream("/towerpalette/AI_GUIDE.md")) {
+            return new String(Objects.requireNonNull(in).readAllBytes(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new IllegalStateException("AI_GUIDE.md: " + e.getMessage());
+        }
     }
 
     private static JsonObject state(MinecraftClient client, JsonObject r) {
         if (!r.get("ok").getAsBoolean()) return text(r.get("message").getAsString(), true);
         JsonObject o = new JsonObject();
-        if (r.has("tower")) o.add("tower", r.get("tower")); else o.addProperty("tower", "nessuna: usa detect_tower o set_tower");
+        if (r.has("tower")) o.add("tower", r.get("tower")); else o.addProperty("tower", t("none: use spawn_tower, detect_tower or set_tower", "nessuna: usa detect_tower o set_tower"));
         if (client.player != null && client.world != null) {
             JsonObject p = new JsonObject();
             p.addProperty("x", Math.round(client.player.getX() * 10) / 10.0);
@@ -229,10 +245,10 @@ final class McpTools {
     }
 
     private static PatternDef pattern(JsonElement e) {
-        if (e == null || !e.isJsonObject()) throw new IllegalArgumentException("Manca pattern");
+        if (e == null || !e.isJsonObject()) throw new IllegalArgumentException(t("Missing pattern", "Manca pattern"));
         PatternDef p = Presets.GSON.fromJson(e, PatternDef.class);
         if (p.id == null) p.id = "";
-        if (p.rules == null) throw new IllegalArgumentException("Mancano le regole");
+        if (p.rules == null) throw new IllegalArgumentException(t("Missing rules", "Mancano le regole"));
         return p;
     }
 
@@ -250,7 +266,7 @@ final class McpTools {
     private static CompletableFuture<JsonObject> segment(JsonObject args) {
         JsonObject patch = args.deepCopy();
         String part = args.has("part") ? args.get("part").getAsString() : "all";
-        if (!List.of("all", "wall", "floor").contains(part)) throw new IllegalArgumentException("part deve essere all, wall o floor");
+        if (!List.of("all", "wall", "floor").contains(part)) throw new IllegalArgumentException(t("part must be all, wall or floor", "part deve essere all, wall o floor"));
         if (!part.equals("floor")) recolored(args, false, patch);
         if (!part.equals("wall")) recolored(args, true, patch);
         List.of("pattern_id", "palette", "layer_blocks", "part").forEach(patch::remove);
@@ -266,17 +282,15 @@ final class McpTools {
         if (args.has("palette") || args.has("layer_blocks")) {
             if (p == null) {
                 Tower t = TowerClient.tower();
-                if (t == null || !args.has("id")) throw new IllegalArgumentException("Per ricolorare serve id o pattern_id");
+                if (t == null || !args.has("id")) throw new IllegalArgumentException(t("Recoloring needs id or pattern_id", "Per ricolorare serve id o pattern_id"));
                 Tower.Segment s = t.segment(args.get("id").getAsString());
                 p = (floor ? s.floorPattern : s.pattern).copy();
             }
             if (args.has("palette")) {
-                String wanted = args.get("palette").getAsString();
-                p.applyPalette(Presets.palettes().stream().filter(x -> x.name().equalsIgnoreCase(wanted)).findFirst()
-                        .orElseThrow(() -> new IllegalArgumentException("Palette inesistente: " + wanted)).blocks());
+                p.applyPalette(Presets.palette(args.get("palette").getAsString()).blocks());
             } else {
                 JsonArray blocks = args.getAsJsonArray("layer_blocks");
-                if (blocks.size() != p.layers()) throw new IllegalArgumentException("layer_blocks deve avere " + p.layers() + " voci: base e poi ogni regola");
+                if (blocks.size() != p.layers()) throw new IllegalArgumentException(t("layer_blocks must have ", "layer_blocks deve avere ") + p.layers() + t(" entries: base, then every rule", " voci: base e poi ogni regola"));
                 for (int i = 0; i < blocks.size(); i++) p.setLayer(i, blocks.get(i).getAsString());
             }
         }
@@ -284,7 +298,7 @@ final class McpTools {
     }
 
     private static CompletableFuture<JsonObject> screenshot(MinecraftClient client, boolean menu, int delay) {
-        if (client.world == null) throw new IllegalStateException("Il giocatore non e' in un mondo");
+        if (client.world == null) throw new IllegalStateException(t("The player is not in a world", "Il giocatore non e' in un mondo"));
         Screen screen = client.currentScreen;
         boolean hud = client.options.hudHidden, pause = client.options.pauseOnLostFocus;
         if (!menu) {
@@ -306,7 +320,7 @@ final class McpTools {
                     return content(c, false);
                 }
             } catch (IOException e) {
-                throw new IllegalStateException("Immagine non riuscita: " + e.getMessage());
+                throw new IllegalStateException(t("Screenshot failed: ", "Immagine non riuscita: ") + e.getMessage());
             } finally {
                 if (!menu) {
                     client.options.pauseOnLostFocus = pause;

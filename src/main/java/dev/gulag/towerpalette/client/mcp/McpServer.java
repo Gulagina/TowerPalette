@@ -22,6 +22,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static dev.gulag.towerpalette.core.Lang.t;
+
 /** Server MCP (Streamable HTTP, senza sessioni) raggiungibile solo da questo PC e solo con il token. */
 public final class McpServer {
     private static final List<String> VERSIONS = List.of("2025-06-18", "2025-03-26", "2024-11-05");
@@ -43,8 +45,8 @@ public final class McpServer {
         try {
             http = HttpServer.create(new InetSocketAddress(InetAddress.getByName("127.0.0.1"), port), 0);
         } catch (IOException e) {
-            TowerPaletteMod.LOGGER.error("MCP non avviato sulla porta {}", port, e);
-            return "Porta " + port + " non disponibile: " + e.getMessage();
+            TowerPaletteMod.LOGGER.error("MCP did not start on port {}", port, e);
+            return t("Port ", "Porta ") + port + t(" is not available: ", " non disponibile: ") + e.getMessage();
         }
         pool = Executors.newCachedThreadPool(r -> {
             Thread t = new Thread(r, "TowerPalette MCP");
@@ -54,7 +56,7 @@ public final class McpServer {
         http.setExecutor(pool);
         http.createContext("/mcp", McpServer::serve);
         http.start();
-        TowerPaletteMod.LOGGER.info("MCP attivo su {}", Config.get().url());
+        TowerPaletteMod.LOGGER.info("MCP running at {}", Config.get().url());
         return null;
     }
 
@@ -97,7 +99,7 @@ public final class McpServer {
             try {
                 req = JsonParser.parseString(new String(body, StandardCharsets.UTF_8)).getAsJsonObject();
             } catch (JsonParseException | IllegalStateException e) {
-                send(x, 400, error(JsonNull.INSTANCE, -32700, "JSON non valido"));
+                send(x, 400, error(JsonNull.INSTANCE, -32700, t("Invalid JSON", "JSON non valido")));
                 return;
             }
             if (!req.has("id") || !req.has("method")) { // notifica o risposta
@@ -106,7 +108,7 @@ public final class McpServer {
             }
             send(x, 200, answer(req));
         } catch (IOException e) {
-            TowerPaletteMod.LOGGER.debug("Connessione MCP chiusa", e);
+            TowerPaletteMod.LOGGER.debug("MCP connection closed", e);
         }
     }
 
@@ -129,7 +131,7 @@ public final class McpServer {
             case "ping" -> { }
             case "tools/list" -> result.add("tools", McpTools.list());
             case "tools/call" -> {
-                if (!params.has("name")) return error(id, -32602, "Manca name");
+                if (!params.has("name")) return error(id, -32602, t("Missing name", "Manca name"));
                 JsonObject args = params.has("arguments") && params.get("arguments").isJsonObject() ? params.getAsJsonObject("arguments") : new JsonObject();
                 ACTIVE.incrementAndGet();
                 try {
@@ -139,7 +141,7 @@ public final class McpServer {
                     ACTIVE.decrementAndGet();
                 }
             }
-            default -> { return error(id, -32601, "Metodo sconosciuto"); }
+            default -> { return error(id, -32601, t("Unknown method", "Metodo sconosciuto")); }
         }
         JsonObject out = new JsonObject();
         out.addProperty("jsonrpc", "2.0");
