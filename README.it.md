@@ -12,6 +12,8 @@
 | 1.20.1 | Fabric (con Fabric API) |
 | 1.20.1 | Forge 47 |
 
+> **Agenti IA:** partite da [AGENTS.md](AGENTS.md), poi leggete la guida completa in [docs/AI_GUIDE.md](docs/AI_GUIDE.md).
+
 ## Cosa fa
 
 - **Segmenti:** dividi la torre in fasce, ognuna con il suo pattern per i muri e per i piani.

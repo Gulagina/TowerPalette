@@ -12,6 +12,8 @@
 | 1.20.1 | Fabric (with Fabric API) |
 | 1.20.1 | Forge 47 |
 
+> **AI agents:** start from [AGENTS.md](AGENTS.md), then read the complete guide in [docs/AI_GUIDE.md](docs/AI_GUIDE.md).
+
 ## What it does
 
 - **Segments:** split the tower into bands, each with its own wall and floor pattern.
