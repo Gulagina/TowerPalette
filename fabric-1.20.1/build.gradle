@@ -1,0 +1,70 @@
+plugins {
+    id 'fabric-loom' version '1.6.12'
+}
+
+// Versione e codice sono quelli della cartella principale: cambia solo la versione di Minecraft.
+def shared = new Properties()
+file('../gradle.properties').withInputStream { shared.load(it) }
+
+version = shared.mod_version
+group = shared.maven_group
+
+base {
+    archivesName = "${shared.archives_base_name}-fabric-${project.minecraft_version}"
+}
+
+repositories {
+    maven { url = 'https://maven.terraformersmc.com/releases/' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modCompileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive = false }
+}
+
+sourceSets.main {
+    java.srcDirs = ['../src/main/java', '../src/fabric/java', '../src/mc1.20.1/java']
+    resources.srcDirs = ['../src/main/resources', '../src/fabric/resources']
+}
+
+loom {
+    runs {
+        client {
+            // Con -PrunDir=run2 due parti del test girano insieme senza toccarsi.
+            runDir project.findProperty('runDir') ?: 'run'
+            vmArg '-Xmx3G'
+        }
+    }
+    mixin {
+        defaultRefmapName = "towerpalette.refmap.json"
+    }
+}
+
+processResources {
+    filteringCharset = 'UTF-8'
+    // Il test automatico esiste solo in sviluppo: si attiva con -Pautotest.
+    def autotest = project.hasProperty('autotest')
+    inputs.property "version", project.version
+    inputs.property "autotest", autotest
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version, "minecraft": "~${project.minecraft_version}"
+        if (autotest) filter { it.replace('FabricClient"', 'FabricClient", "dev.gulag.towerpalette.devtest.FabricAutoTest"') }
+    }
+}
+
+jar {
+    exclude '**/devtest/**'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 17
+    it.options.encoding = "UTF-8"
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}

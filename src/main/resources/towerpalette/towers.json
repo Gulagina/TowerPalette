@@ -1,0 +1,61 @@
+[
+  {
+    "id": "gulag",
+    "name": "Torre di Gulag",
+    "file": "gulag.schem",
+    "cx": 45,
+    "cz": 47,
+    "radius": 37,
+    "yMin": 1,
+    "yMax": 227,
+    "spawn": [
+      76,
+      223,
+      47
+    ],
+    "segments": [
+      {
+        "name": "Spawn",
+        "y0": 196,
+        "y1": 227,
+        "radius": 37,
+        "pattern": "raggi_magma"
+      },
+      {
+        "name": "Layer 1",
+        "y0": 173,
+        "y1": 195,
+        "radius": 32,
+        "pattern": "onde_ciliegia"
+      },
+      {
+        "name": "Layer 2",
+        "y0": 148,
+        "y1": 172,
+        "radius": 32,
+        "pattern": "rombi_rame"
+      },
+      {
+        "name": "End rod",
+        "y0": 120,
+        "y1": 147,
+        "radius": 32,
+        "pattern": "viola_oro"
+      },
+      {
+        "name": "Vetri",
+        "y0": 69,
+        "y1": 119,
+        "radius": 32,
+        "pattern": "abisso_pareti"
+      },
+      {
+        "name": "Finale",
+        "y0": 1,
+        "y1": 68,
+        "radius": 32,
+        "pattern": "aurora"
+      }
+    ]
+  }
+]

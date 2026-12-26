@@ -1,0 +1,903 @@
+{
+ "patterns": [
+  {
+   "id": "casuale",
+   "name": "Blocchi casuali",
+   "kind": "wall",
+   "coords": "center",
+   "base": "stone,cobblestone,andesite,mossy_cobblestone,stone_bricks",
+   "rules": []
+  },
+  {
+   "id": "rombi_ciano",
+   "name": "Rombi ciano obliqui",
+   "kind": "wall",
+   "coords": "raw",
+   "base": "cyan_wool",
+   "rules": [
+    {
+     "when": "abs(sin((x+y)*0.25))+abs(sin((x-y)*0.25))+abs(sin((z+y)*0.25))+abs(sin((z-y)*0.25))>2.8",
+     "blocks": "dark_prismarine"
+    },
+    {
+     "when": "abs(sin((x+y)*0.25))+abs(sin((x-y)*0.25))+abs(sin((z+y)*0.25))+abs(sin((z-y)*0.25))>3.15",
+     "blocks": "prismarine"
+    },
+    {
+     "when": "abs(sin((x+y)*0.25))+abs(sin((x-y)*0.25))+abs(sin((z+y)*0.25))+abs(sin((z-y)*0.25))>3.5",
+     "blocks": "diamond_block"
+    }
+   ]
+  },
+  {
+   "id": "rombi_ciano_grandi",
+   "name": "Rombi ciano grandi",
+   "kind": "wall",
+   "coords": "raw",
+   "base": "cyan_wool",
+   "rules": [
+    {
+     "when": "abs(sin((x+y)*0.16))+abs(sin((x-y)*0.16))+abs(sin((z+y)*0.16))+abs(sin((z-y)*0.16))>2.65",
+     "blocks": "dark_prismarine"
+    },
+    {
+     "when": "abs(sin((x+y)*0.16))+abs(sin((x-y)*0.16))+abs(sin((z+y)*0.16))+abs(sin((z-y)*0.16))>3.05",
+     "blocks": "prismarine"
+    },
+    {
+     "when": "abs(sin((x+y)*0.16))+abs(sin((x-y)*0.16))+abs(sin((z+y)*0.16))+abs(sin((z-y)*0.16))>3.45",
+     "blocks": "diamond_block"
+    }
+   ]
+  },
+  {
+   "id": "rombi_ciano_fila",
+   "name": "Rombi ciano in fila",
+   "kind": "wall",
+   "coords": "raw",
+   "base": "cyan_wool",
+   "rules": [
+    {
+     "when": "abs(sin(x*0.35))+abs(sin(y*0.35))+abs(sin(z*0.35))>1.9",
+     "blocks": "dark_prismarine"
+    },
+    {
+     "when": "abs(sin(x*0.35))+abs(sin(y*0.35))+abs(sin(z*0.35))>2.25",
+     "blocks": "prismarine"
+    },
+    {
+     "when": "abs(sin(x*0.35))+abs(sin(y*0.35))+abs(sin(z*0.35))>2.6",
+     "blocks": "diamond_block"
+    }
+   ]
+  },
+  {
+   "id": "spirale_ciano",
+   "name": "Spirale ciano",
+   "kind": "floor",
+   "coords": "center",
+   "base": "prismarine_bricks",
+   "rules": [
+    {
+     "when": "sin(sqrt(x^2+z^2)*0.4+atan2(z,x)*2)<-0.35",
+     "blocks": "dark_prismarine"
+    },
+    {
+     "when": "sin(sqrt(x^2+z^2)*0.4+atan2(z,x)*2)>0.35",
+     "blocks": "diamond_block"
+    }
+   ]
+  },
+  {
+   "id": "spirale_oro",
+   "name": "Spirale oro",
+   "kind": "floor",
+   "coords": "center",
+   "base": "yellow_wool,yellow_concrete",
+   "rules": [
+    {
+     "when": "sin(sqrt(x^2+z^2)*0.4+atan2(z,x)*2)<-0.35",
+     "blocks": "honeycomb_block"
+    },
+    {
+     "when": "sin(sqrt(x^2+z^2)*0.4+atan2(z,x)*2)>0.35",
+     "blocks": "gold_block"
+    }
+   ]
+  },
+  {
+   "id": "onde_smeraldo",
+   "name": "Onde di smeraldo",
+   "kind": "wall",
+   "coords": "center",
+   "base": "green_wool,moss_block",
+   "rules": [
+    {
+     "when": "sin(y*0.4+asin(sin(atan2(z,x)*4))*2.5)>-0.25",
+     "blocks": "lime_wool"
+    },
+    {
+     "when": "sin(y*0.4+asin(sin(atan2(z,x)*4))*2.5)>0.35",
+     "blocks": "emerald_block"
+    }
+   ]
+  },
+  {
+   "id": "transizione_verde",
+   "name": "Transizione: verde che sale",
+   "kind": "wall",
+   "coords": "normal",
+   "base": "",
+   "rules": [
+    {
+     "when": "y<(sin(x*35)+sin(z*35)+sin((x+z)*70))*0.35",
+     "blocks": "green_wool,moss_block,lime_wool,emerald_block"
+    }
+   ]
+  },
+  {
+   "id": "transizione_gialla",
+   "name": "Transizione: giallo che scende",
+   "kind": "wall",
+   "coords": "normal",
+   "base": "",
+   "rules": [
+    {
+     "when": "y>(sin(x*35)+sin(z*35)+sin((x-z)*70))*0.35",
+     "blocks": "gold_block,honeycomb_block,yellow_wool,yellow_concrete"
+    }
+   ]
+  },
+  {
+   "id": "viola_oro",
+   "name": "Viola, ossidiana e stelle d'oro",
+   "kind": "wall",
+   "coords": "raw",
+   "base": "50%purple_concrete,30%purple_wool,20%purpur_block",
+   "rules": [
+    {
+     "when": "abs(sin((x+y)*0.16))+abs(sin((x-y)*0.16))+abs(sin((z+y)*0.16))+abs(sin((z-y)*0.16))<1.4",
+     "blocks": "70%purpur_block,30%pearlescent_froglight"
+    },
+    {
+     "when": "abs(sin((x+y)*0.16))+abs(sin((x-y)*0.16))+abs(sin((z+y)*0.16))+abs(sin((z-y)*0.16))>2.5",
+     "blocks": "70%obsidian,30%crying_obsidian"
+    },
+    {
+     "when": "abs(sin((x+y)*0.16))+abs(sin((x-y)*0.16))+abs(sin((z+y)*0.16))+abs(sin((z-y)*0.16))>2.8",
+     "blocks": "75%amethyst_block,25%purple_glazed_terracotta"
+    },
+    {
+     "when": "abs(sin((x+y)*0.16))+abs(sin((x-y)*0.16))+abs(sin((z+y)*0.16))+abs(sin((z-y)*0.16))>3.3",
+     "blocks": "80%gold_block,20%glowstone"
+    },
+    {
+     "when": "abs(sin((x+y)*0.16))+abs(sin((x-y)*0.16))+abs(sin((z+y)*0.16))+abs(sin((z-y)*0.16))>3.55",
+     "blocks": "sea_lantern"
+    }
+   ]
+  },
+  {
+   "id": "spirale_diamante",
+   "name": "Spirale diamante e rame",
+   "kind": "floor",
+   "coords": "center",
+   "base": "50%prismarine_bricks,50%oxidized_cut_copper",
+   "rules": [
+    {
+     "when": "sin(sqrt(x^2+z^2)*0.35+atan2(z,x)*2)>0.2",
+     "blocks": "diamond_block"
+    },
+    {
+     "when": "sin(sqrt(x^2+z^2)*0.35+atan2(z,x)*2)<-0.93",
+     "blocks": "dark_prismarine"
+    }
+   ]
+  },
+  {
+   "id": "abisso_cerchi",
+   "name": "Abisso: cerchi concentrici",
+   "kind": "floor",
+   "coords": "normal",
+   "base": "obsidian",
+   "rules": [
+    {
+     "when": "sqrt(x^2+z^2)<0.85",
+     "blocks": "blackstone"
+    },
+    {
+     "when": "sqrt(x^2+z^2)<0.7",
+     "blocks": "blue_terracotta"
+    },
+    {
+     "when": "sqrt(x^2+z^2)<0.55",
+     "blocks": "blue_concrete"
+    },
+    {
+     "when": "sqrt(x^2+z^2)<0.4",
+     "blocks": "lapis_block"
+    },
+    {
+     "when": "sqrt(x^2+z^2)<0.25",
+     "blocks": "sea_lantern"
+    }
+   ]
+  },
+  {
+   "id": "abisso_pareti",
+   "name": "Abisso: oceano estremo",
+   "kind": "wall",
+   "coords": "normal",
+   "base": "85%obsidian,15%crying_obsidian",
+   "rules": [
+    {
+     "when": "y>-0.35+sin(x*8)*0.22+cos(z*8)*0.22+sin((x+z)*22)*0.10+sin(x*1234+y*5678+z*9101)*0.07",
+     "blocks": "blackstone"
+    },
+    {
+     "when": "y>-0.18+sin(x*8)*0.22+cos(z*8)*0.22+sin((x+z)*22)*0.10+sin(x*1234+y*5678+z*9101)*0.07",
+     "blocks": "blue_terracotta"
+    },
+    {
+     "when": "y>0.0+sin(x*8)*0.22+cos(z*8)*0.22+sin((x+z)*22)*0.10+sin(x*1234+y*5678+z*9101)*0.07",
+     "blocks": "blue_concrete"
+    },
+    {
+     "when": "y>0.18+sin(x*8)*0.22+cos(z*8)*0.22+sin((x+z)*22)*0.10+sin(x*1234+y*5678+z*9101)*0.07",
+     "blocks": "lapis_block"
+    },
+    {
+     "when": "y>0.35+sin(x*8)*0.22+cos(z*8)*0.22+sin((x+z)*22)*0.10+sin(x*1234+y*5678+z*9101)*0.07",
+     "blocks": "55%light_blue_concrete,30%blue_ice,15%sea_lantern"
+    }
+   ]
+  },
+  {
+   "id": "vene_plasma",
+   "name": "Vene di plasma",
+   "kind": "wall",
+   "coords": "raw",
+   "base": "70%blackstone,30%cracked_polished_blackstone_bricks",
+   "rules": [
+    {
+     "when": "abs(sin(x*0.2+cos(y*0.2)*2)+cos(z*0.2+sin(y*0.2)*2))<0.65",
+     "blocks": "50%red_nether_bricks,50%nether_wart_block"
+    },
+    {
+     "when": "abs(sin(x*0.2+cos(y*0.2)*2)+cos(z*0.2+sin(y*0.2)*2))<0.38",
+     "blocks": "red_concrete"
+    },
+    {
+     "when": "abs(sin(x*0.2+cos(y*0.2)*2)+cos(z*0.2+sin(y*0.2)*2))<0.18",
+     "blocks": "85%redstone_block,15%shroomlight"
+    }
+   ]
+  },
+  {
+   "id": "aurora",
+   "name": "Nastri di aurora",
+   "kind": "wall",
+   "coords": "center",
+   "base": "70%purple_concrete,30%purple_wool",
+   "rules": [
+    {
+     "when": "sin(y*0.25+atan2(z,x)*3)>0.1",
+     "blocks": "amethyst_block"
+    },
+    {
+     "when": "sin(y*0.25+atan2(z,x)*3)>0.45",
+     "blocks": "60%magenta_concrete,40%purpur_block"
+    },
+    {
+     "when": "sin(y*0.25+atan2(z,x)*3)>0.78",
+     "blocks": "70%pink_concrete,30%pearlescent_froglight"
+    }
+   ]
+  },
+  {
+   "id": "onde_ciliegia",
+   "name": "Onde rosa e ciliegia",
+   "kind": "wall",
+   "coords": "center",
+   "base": "60%magenta_terracotta,40%pink_terracotta",
+   "rules": [
+    {
+     "when": "sin(y*0.35+sin(atan2(z,x)*5)*1.5)>0.1",
+     "blocks": "60%pink_concrete,40%cherry_planks"
+    },
+    {
+     "when": "sin(y*0.35+sin(atan2(z,x)*5)*1.5)>0.75",
+     "blocks": "pearlescent_froglight"
+    }
+   ]
+  },
+  {
+   "id": "rombi_rame",
+   "name": "Rombi arancio e rame",
+   "kind": "wall",
+   "coords": "raw",
+   "base": "70%orange_terracotta,30%brown_terracotta",
+   "rules": [
+    {
+     "when": "abs(sin((x+y)*0.22))+abs(sin((x-y)*0.22))+abs(sin((z+y)*0.22))+abs(sin((z-y)*0.22))>2.55",
+     "blocks": "60%orange_concrete,40%copper_block"
+    },
+    {
+     "when": "abs(sin((x+y)*0.22))+abs(sin((x-y)*0.22))+abs(sin((z+y)*0.22))+abs(sin((z-y)*0.22))>3.25",
+     "blocks": "70%honeycomb_block,30%shroomlight"
+    }
+   ]
+  },
+  {
+   "id": "fiamme_magma",
+   "name": "Fiamme cremisi e magma",
+   "kind": "wall",
+   "coords": "raw",
+   "base": "70%red_nether_bricks,30%blackstone",
+   "rules": [
+    {
+     "when": "sin(x*0.25+y*0.25+sin(z*0.25)*2)>0.15",
+     "blocks": "60%red_terracotta,40%nether_wart_block"
+    },
+    {
+     "when": "sin(x*0.25+y*0.25+sin(z*0.25)*2)>0.55",
+     "blocks": "75%red_concrete,25%red_glazed_terracotta"
+    },
+    {
+     "when": "sin(x*0.25+y*0.25+sin(z*0.25)*2)>0.82",
+     "blocks": "60%redstone_block,40%magma_block"
+    }
+   ]
+  },
+  {
+   "id": "vortice_plasma",
+   "name": "Vortice di plasma",
+   "kind": "floor",
+   "coords": "normal",
+   "base": "70%blackstone,30%cracked_polished_blackstone_bricks",
+   "rules": [
+    {
+     "when": "abs(sin(sqrt(x^2+z^2)*8+atan2(z,x)*3))>0.55",
+     "blocks": "red_nether_bricks"
+    },
+    {
+     "when": "abs(sin(sqrt(x^2+z^2)*8+atan2(z,x)*3))>0.75",
+     "blocks": "red_concrete"
+    },
+    {
+     "when": "abs(sin(sqrt(x^2+z^2)*8+atan2(z,x)*3))>0.88",
+     "blocks": "80%redstone_block,20%shroomlight"
+    }
+   ]
+  },
+  {
+   "id": "gorgo",
+   "name": "Gorgo oceanico",
+   "kind": "floor",
+   "coords": "normal",
+   "base": "80%obsidian,20%crying_obsidian",
+   "rules": [
+    {
+     "when": "sqrt(x^2+z^2)<0.85+sin(atan2(z,x)*6)*0.05",
+     "blocks": "blackstone"
+    },
+    {
+     "when": "sqrt(x^2+z^2)<0.68+sin(atan2(z,x)*6)*0.05",
+     "blocks": "blue_concrete"
+    },
+    {
+     "when": "sqrt(x^2+z^2)<0.5+sin(atan2(z,x)*6)*0.05",
+     "blocks": "lapis_block"
+    },
+    {
+     "when": "sqrt(x^2+z^2)<0.32+sin(atan2(z,x)*6)*0.05",
+     "blocks": "55%light_blue_concrete,30%blue_ice,15%sea_lantern"
+    }
+   ]
+  },
+  {
+   "id": "stella_diamante",
+   "name": "Stella di diamante",
+   "kind": "floor",
+   "coords": "normal",
+   "base": "60%light_blue_concrete,40%blue_ice",
+   "rules": [
+    {
+     "when": "sqrt(x^2+z^2)<0.85+sin(atan2(z,x)*6)*0.12",
+     "blocks": "70%blue_ice,30%sea_lantern"
+    },
+    {
+     "when": "sqrt(x^2+z^2)<0.62+sin(atan2(z,x)*6)*0.12",
+     "blocks": "80%diamond_block,20%sea_lantern"
+    },
+    {
+     "when": "sqrt(x^2+z^2)<0.3+sin(atan2(z,x)*6)*0.08",
+     "blocks": "60%sea_lantern,40%diamond_block"
+    }
+   ]
+  },
+  {
+   "id": "raggi_magma",
+   "name": "Raggi di magma",
+   "kind": "floor",
+   "coords": "normal",
+   "base": "70%red_nether_bricks,30%blackstone",
+   "rules": [
+    {
+     "when": "sin(atan2(z,x)*8)>0.0",
+     "blocks": "red_terracotta"
+    },
+    {
+     "when": "sin(atan2(z,x)*8)>0.5",
+     "blocks": "red_concrete"
+    },
+    {
+     "when": "sin(atan2(z,x)*8)>0.8",
+     "blocks": "70%redstone_block,30%magma_block"
+    }
+   ]
+  },
+  {
+   "id": "montagne",
+   "name": "Montagne",
+   "kind": "wall",
+   "coords": "center",
+   "base": "light_blue_concrete",
+   "rules": [
+    {
+     "when": "mod(v,16)<12-abs(mod(u,16)-8)",
+     "blocks": "stone,andesite"
+    },
+    {
+     "when": "mod(v,16)<12-abs(mod(u,16)-8)&&mod(v,16)>=8",
+     "blocks": "snow_block"
+    }
+   ]
+  },
+  {
+   "id": "righe_verticali",
+   "name": "Righe verticali",
+   "kind": "wall",
+   "coords": "center",
+   "base": "white_concrete",
+   "rules": [
+    {
+     "when": "mod(u,4)<2",
+     "blocks": "black_concrete"
+    }
+   ]
+  },
+  {
+   "id": "righe_orizzontali",
+   "name": "Righe orizzontali",
+   "kind": "wall",
+   "coords": "center",
+   "base": "white_concrete",
+   "rules": [
+    {
+     "when": "mod(v,4)<2",
+     "blocks": "black_concrete"
+    }
+   ]
+  },
+  {
+   "id": "scacchi",
+   "name": "Scacchi",
+   "kind": "wall",
+   "coords": "center",
+   "base": "white_concrete",
+   "rules": [
+    {
+     "when": "mod(floor(u/2)+floor(v/2),2)==0",
+     "blocks": "black_concrete"
+    }
+   ]
+  },
+  {
+   "id": "rete",
+   "name": "Rete obliqua",
+   "kind": "wall",
+   "coords": "center",
+   "base": "white_concrete",
+   "rules": [
+    {
+     "when": "mod(u+v,8)<1.4||mod(u-v,8)<1.4",
+     "blocks": "black_concrete"
+    }
+   ]
+  },
+  {
+   "id": "losanghe",
+   "name": "Losanghe",
+   "kind": "wall",
+   "coords": "center",
+   "base": "white_concrete",
+   "rules": [
+    {
+     "when": "abs(mod(u,8)-4)+abs(mod(v,8)-4)<=3",
+     "blocks": "black_concrete"
+    }
+   ]
+  },
+  {
+   "id": "mattoni",
+   "name": "Mattoni",
+   "kind": "wall",
+   "coords": "center",
+   "base": "bricks",
+   "rules": [
+    {
+     "when": "mod(v,4)<1||mod(u+4*mod(floor(v/4),2),8)<1.4",
+     "blocks": "smooth_stone"
+    }
+   ]
+  },
+  {
+   "id": "puntini",
+   "name": "Puntini",
+   "kind": "wall",
+   "coords": "center",
+   "base": "white_concrete",
+   "rules": [
+    {
+     "when": "mod(floor(u),4)==0&&mod(floor(v),4)==0||mod(floor(u),4)==2&&mod(floor(v),4)==2",
+     "blocks": "black_concrete"
+    }
+   ]
+  },
+  {
+   "id": "pois",
+   "name": "Pois",
+   "kind": "wall",
+   "coords": "center",
+   "base": "white_concrete",
+   "rules": [
+    {
+     "when": "(mod(u,8)-4)^2+(mod(v,8)-4)^2<7",
+     "blocks": "red_concrete"
+    }
+   ]
+  },
+  {
+   "id": "intreccio",
+   "name": "Intreccio",
+   "kind": "wall",
+   "coords": "center",
+   "base": "spruce_planks",
+   "rules": [
+    {
+     "when": "(mod(floor(u/4)+floor(v/4),2)==0?mod(floor(v),2):mod(floor(u),2))<1",
+     "blocks": "birch_planks"
+    }
+   ]
+  },
+  {
+   "id": "zigzag",
+   "name": "Zig-zag",
+   "kind": "wall",
+   "coords": "center",
+   "base": "white_concrete",
+   "rules": [
+    {
+     "when": "mod(v+abs(mod(u,8)-4),8)<4",
+     "blocks": "light_blue_concrete"
+    },
+    {
+     "when": "mod(v+abs(mod(u,8)-4),8)<2",
+     "blocks": "blue_concrete"
+    }
+   ]
+  },
+  {
+   "id": "ciottoli",
+   "name": "Ciottoli",
+   "kind": "wall",
+   "coords": "center",
+   "base": "stone",
+   "rules": [
+    {
+     "when": "noise(x*0.45,y*0.45,z*0.45)>0.5",
+     "blocks": "andesite"
+    },
+    {
+     "when": "noise(x*0.45,y*0.45,z*0.45)>0.65",
+     "blocks": "polished_andesite"
+    }
+   ]
+  },
+  {
+   "id": "grana",
+   "name": "Grana fine",
+   "kind": "wall",
+   "coords": "center",
+   "base": "black_concrete",
+   "rules": [
+    {
+     "when": "random()<0.5",
+     "blocks": "gray_concrete"
+    },
+    {
+     "when": "random()<0.15",
+     "blocks": "light_gray_concrete"
+    }
+   ]
+  },
+  {
+   "id": "sfumatura",
+   "name": "Sfumatura verticale",
+   "kind": "wall",
+   "coords": "center",
+   "base": "purple_concrete",
+   "rules": [
+    {
+     "when": "h+random()*0.2>0.3",
+     "blocks": "magenta_concrete"
+    },
+    {
+     "when": "h+random()*0.2>0.55",
+     "blocks": "pink_concrete"
+    },
+    {
+     "when": "h+random()*0.2>0.85",
+     "blocks": "white_concrete"
+    }
+   ]
+  },
+  {
+   "id": "doppia_elica",
+   "name": "Doppia elica",
+   "kind": "wall",
+   "coords": "center",
+   "base": "black_concrete",
+   "rules": [
+    {
+     "when": "sin(a*2+y*0.3)>0.6",
+     "blocks": "cyan_concrete"
+    },
+    {
+     "when": "sin(a*2-y*0.3)>0.6",
+     "blocks": "magenta_concrete"
+    },
+    {
+     "when": "sin(a*2+y*0.3)>0.6&&sin(a*2-y*0.3)>0.6",
+     "blocks": "sea_lantern"
+    }
+   ]
+  },
+  {
+   "id": "spirale_arcobaleno",
+   "name": "Spirale arcobaleno",
+   "kind": "wall",
+   "coords": "center",
+   "base": "96%blue_concrete,2%white_concrete,2%orange_concrete",
+   "rules": [
+    {
+     "when": "mod(a*24/pi-y,48)<34",
+     "blocks": "96%purple_concrete,2%white_concrete,2%orange_concrete"
+    },
+    {
+     "when": "mod(a*24/pi-y,48)<20",
+     "blocks": "light_blue_concrete"
+    },
+    {
+     "when": "mod(a*24/pi-y,48)<16",
+     "blocks": "lime_concrete"
+    },
+    {
+     "when": "mod(a*24/pi-y,48)<12",
+     "blocks": "yellow_concrete"
+    },
+    {
+     "when": "mod(a*24/pi-y,48)<8",
+     "blocks": "orange_concrete"
+    },
+    {
+     "when": "mod(a*24/pi-y,48)<4",
+     "blocks": "red_concrete"
+    }
+   ]
+  },
+  {
+   "id": "bersaglio",
+   "name": "Bersaglio",
+   "kind": "floor",
+   "coords": "center",
+   "base": "white_concrete",
+   "rules": [
+    {
+     "when": "mod(r,6)<3",
+     "blocks": "red_concrete"
+    },
+    {
+     "when": "r<2.5",
+     "blocks": "gold_block"
+    }
+   ]
+  },
+  {
+   "id": "scacchi_radiali",
+   "name": "Scacchi radiali",
+   "kind": "floor",
+   "coords": "center",
+   "base": "white_concrete",
+   "rules": [
+    {
+     "when": "sin(a*8)*sin(r*0.7)>0",
+     "blocks": "black_concrete"
+    }
+   ]
+  }
+ ],
+ "palettes": [
+  {
+   "name": "Ciano",
+   "blocks": [
+    "cyan_wool",
+    "dark_prismarine",
+    "prismarine",
+    "prismarine_bricks",
+    "diamond_block"
+   ]
+  },
+  {
+   "name": "Oro",
+   "blocks": [
+    "yellow_terracotta",
+    "yellow_wool",
+    "honeycomb_block",
+    "gold_block",
+    "glowstone"
+   ]
+  },
+  {
+   "name": "Smeraldo",
+   "blocks": [
+    "green_wool",
+    "moss_block",
+    "lime_wool",
+    "emerald_block",
+    "verdant_froglight"
+   ]
+  },
+  {
+   "name": "Viola",
+   "blocks": [
+    "obsidian",
+    "purple_concrete",
+    "amethyst_block",
+    "purpur_block",
+    "pearlescent_froglight"
+   ]
+  },
+  {
+   "name": "Abisso",
+   "blocks": [
+    "obsidian",
+    "blue_terracotta",
+    "blue_concrete",
+    "lapis_block",
+    "sea_lantern"
+   ]
+  },
+  {
+   "name": "Redstone",
+   "blocks": [
+    "blackstone",
+    "red_nether_bricks",
+    "nether_wart_block",
+    "red_concrete",
+    "redstone_block"
+   ]
+  },
+  {
+   "name": "Ciliegia",
+   "blocks": [
+    "magenta_terracotta",
+    "magenta_concrete",
+    "pink_concrete",
+    "cherry_planks",
+    "pearlescent_froglight"
+   ]
+  },
+  {
+   "name": "Rame",
+   "blocks": [
+    "brown_terracotta",
+    "orange_terracotta",
+    "copper_block",
+    "orange_concrete",
+    "shroomlight"
+   ]
+  },
+  {
+   "name": "Ghiaccio",
+   "blocks": [
+    "blue_ice",
+    "light_blue_concrete",
+    "packed_ice",
+    "snow_block",
+    "sea_lantern"
+   ]
+  },
+  {
+   "name": "Mono",
+   "blocks": [
+    "black_concrete",
+    "gray_concrete",
+    "light_gray_concrete",
+    "white_concrete",
+    "quartz_block"
+   ]
+  },
+  {
+   "name": "Pietra",
+   "blocks": [
+    "deepslate",
+    "stone",
+    "andesite",
+    "polished_andesite",
+    "smooth_stone"
+   ]
+  },
+  {
+   "name": "Bosco",
+   "blocks": [
+    "dark_oak_planks",
+    "spruce_planks",
+    "oak_planks",
+    "birch_planks",
+    "stripped_birch_wood"
+   ]
+  }
+ ],
+ "shapes": [
+  {
+   "name": "Disco",
+   "formula": "1"
+  },
+  {
+   "name": "Foro",
+   "formula": "r>0.25"
+  },
+  {
+   "name": "Anello",
+   "formula": "r>0.55"
+  },
+  {
+   "name": "Croce",
+   "formula": "abs(x)<0.2||abs(z)<0.2"
+  },
+  {
+   "name": "Spicchi",
+   "formula": "sin(a*4)>0"
+  },
+  {
+   "name": "Stella",
+   "formula": "r<0.6+sin(a*5)*0.3"
+  },
+  {
+   "name": "Spirale",
+   "formula": "sin(r*8+a*2)>0"
+  },
+  {
+   "name": "Scacchi",
+   "formula": "mod(floor(x*4)+floor(z*4),2)==0"
+  },
+  {
+   "name": "Punti",
+   "formula": "random()<0.15"
+  },
+  {
+   "name": "Mezzo",
+   "formula": "x>0"
+  },
+  {
+   "name": "Griglia",
+   "formula": "mod(x*5,1)<0.35||mod(z*5,1)<0.35"
+  },
+  {
+   "name": "Cerchi",
+   "formula": "sin(r*14)>0"
+  }
+ ]
+}

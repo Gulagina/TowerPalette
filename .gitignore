@@ -1,0 +1,16 @@
+.gradle/
+build/
+run*/
+bin/
+out/
+.idea/
+.vscode/
+*.iml
+
+# Segreti e file locali
+.env*
+config/towerpalette/
+*.log
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+!*/gradle/wrapper/gradle-wrapper.jar

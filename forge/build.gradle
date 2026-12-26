@@ -1,0 +1,61 @@
+plugins {
+    id 'dev.architectury.loom' version '1.6.422'
+}
+
+// Versione e codice sono quelli della cartella principale: qui sta solo cio' che dipende da Forge 1.20.1.
+def shared = new Properties()
+file('../gradle.properties').withInputStream { shared.load(it) }
+
+version = shared.mod_version
+group = shared.maven_group
+
+base {
+    archivesName = "${shared.archives_base_name}-forge-${project.minecraft_version}"
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    forge "net.minecraftforge:forge:${project.forge_version}"
+}
+
+sourceSets.main {
+    java.srcDir '../src/main/java'
+    java.srcDir '../src/mc1.20.1/java'
+    resources.srcDir '../src/main/resources'
+}
+
+loom {
+    mixin {
+        defaultRefmapName = 'towerpalette.refmap.json'
+    }
+    forge {
+        mixinConfig 'towerpalette.mixins.json'
+    }
+    runs {
+        client {
+            runDir project.findProperty('runDir') ?: 'run'
+            vmArg '-Xmx3G'
+        }
+    }
+}
+
+processResources {
+    filteringCharset = 'UTF-8'
+    inputs.property 'version', project.version
+    filesMatching('META-INF/mods.toml') { expand version: project.version }
+}
+
+jar {
+    exclude '**/devtest/**'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 17
+    it.options.encoding = 'UTF-8'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
